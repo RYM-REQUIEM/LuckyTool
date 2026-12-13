@@ -314,29 +314,37 @@ object StatusBarControlCenterPage {
                 )
             }
         }
-        group(title = c.getString(R.string.soft_light_glass_category)) {
+        group(
+            title = c.getString(R.string.soft_light_glass_category),
+            summary = c.getString(R.string.soft_light_glass_category_summary),
+        ) {
             switch(
                 key = "soft_light_glass_enabled",
                 title = c.getString(R.string.soft_light_glass_enabled),
+                summary = c.getString(R.string.soft_light_glass_enabled_summary),
             )
             if (state.getBoolean("soft_light_glass_enabled")) {
                 switch(
                     key = "soft_light_coui_pass",
                     title = c.getString(R.string.soft_light_coui_pass),
+                    summary = c.getString(R.string.soft_light_coui_pass_summary),
                     default = true,
                 )
                 switch(
                     key = "soft_light_native_pass",
                     title = c.getString(R.string.soft_light_native_pass),
+                    summary = c.getString(R.string.soft_light_native_pass_summary),
                     default = true,
                 )
                 switch(
                     key = "soft_light_liquid_glass",
                     title = c.getString(R.string.soft_light_liquid_glass),
+                    summary = c.getString(R.string.soft_light_liquid_glass_summary),
                 )
                 slider(
                     key = "soft_light_glass_strength",
                     title = c.getString(R.string.soft_light_glass_strength),
+                    summary = c.getString(R.string.soft_light_glass_strength_summary),
                     valueRange = 50..200,
                     default = 100,
                 )
@@ -344,11 +352,13 @@ object StatusBarControlCenterPage {
             switch(
                 key = "big_media_art_enabled",
                 title = c.getString(R.string.big_media_art_enabled),
+                summary = c.getString(R.string.big_media_art_enabled_summary),
             )
             if (state.getBoolean("big_media_art_enabled")) {
                 slider(
                     key = "big_media_art_dim",
                     title = c.getString(R.string.big_media_art_dim),
+                    summary = c.getString(R.string.big_media_art_dim_summary),
                     valueRange = 10..85,
                     default = 45,
                 )

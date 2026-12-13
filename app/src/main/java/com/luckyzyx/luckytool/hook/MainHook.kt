@@ -11,6 +11,7 @@ import com.luckyzyx.luckytool.hook.hookers.HookAudioEffectCenter
 import com.luckyzyx.luckytool.hook.hookers.HookAudioMonitor
 import com.luckyzyx.luckytool.hook.hookers.HookBattery
 import com.luckyzyx.luckytool.hook.hookers.HookBeaconLink
+import com.luckyzyx.luckytool.hook.hookers.HookBluetooth
 import com.luckyzyx.luckytool.hook.hookers.HookBrowser
 import com.luckyzyx.luckytool.hook.hookers.HookCalendar
 import com.luckyzyx.luckytool.hook.hookers.HookCamera
@@ -352,7 +353,7 @@ class MainHook : YukiHookXposedModule {
         loadApp("com.oplus.linker", HookLinker)
         loadApp("com.oplus.padconnect", HookLinker)
         loadApp("com.android.contacts", HookLinker)
-        loadApp("com.android.bluetooth", HookLinker)
+        loadApp("com.android.bluetooth", HookLinker, HookBluetooth)
 
         //权限管理
         loadApp("com.oplus.securitypermission", HookSecuritypPermission)

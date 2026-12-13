@@ -27,7 +27,10 @@ object AndroidRelatedPage {
         switch(
             key = "remove_gms_usage_restrictions",
             title = c.getString(R.string.remove_gms_usage_restrictions),
-            summary = arraySummaryLine(c.getString(R.string.need_restart_system)),
+            summary = arraySummaryLine(
+                c.getString(R.string.remove_gms_usage_restrictions_summary),
+                c.getString(R.string.need_restart_system),
+            ),
         )
         switch(
             key = "disable_gms_region_restriction",
@@ -52,7 +55,10 @@ object AndroidRelatedPage {
             switch(
                 key = "replace_system_root_state_detection",
                 title = c.getString(R.string.replace_system_root_state_detection),
-                summary = c.getString(R.string.need_restart_system),
+                summary = arraySummaryLine(
+                    c.getString(R.string.replace_system_root_state_detection_summary),
+                    c.getString(R.string.need_restart_system),
+                ),
             )
             switch(
                 key = "allow_untrusted_touch",
@@ -88,10 +94,14 @@ object AndroidRelatedPage {
             default = "-1",
             summary = arraySummaryLine(
                 c.getString(R.string.current_mode) + ": %s",
+                c.getString(R.string.customized_gaussian_blur_effect_level_summary),
                 c.getString(R.string.need_restart_system),
             ),
         )
-        group(title = "LTPO") {
+        group(
+            title = "LTPO",
+            summary = c.getString(R.string.ltpo_group_summary),
+        ) {
             list(
                 key = "set_ltpo_refresh_rate_mode",
                 title = c.getString(R.string.set_ltpo_refresh_rate_mode),

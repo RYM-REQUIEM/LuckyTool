@@ -40,7 +40,7 @@ object SoundRelatedPage {
         pageKey = "sound_related",
         prefsName = ModulePrefs,
         packName = "com.android.systemui",
-        scopes = arrayOf("com.android.systemui", "com.android.settings"),
+        scopes = arrayOf("com.android.systemui", "com.android.settings", "com.android.bluetooth"),
         restartEnabled = true,
     ) {
         val c = requireNotNull(context) { "PageScreen 未注入 Context" }
@@ -144,13 +144,105 @@ object SoundRelatedPage {
             switch(
                 key = "disable_audio_focus",
                 title = c.getString(R.string.disable_audio_focus),
-                summary = c.getString(R.string.need_restart_system),
+                summary = arraySummaryLine(
+                    c.getString(R.string.disable_audio_focus_summary),
+                    c.getString(R.string.need_restart_system),
+                ),
             )
             switch(
                 key = "aosp_volume_panel_enabled",
                 title = c.getString(R.string.aosp_volume_panel_enabled),
                 summary = c.getString(R.string.aosp_volume_panel_enabled_summary),
             )
+        }
+        group(
+            title = c.getString(R.string.bt_hires_category),
+            summary = c.getString(R.string.bt_hires_category_summary),
+        ) {
+            switch(
+                key = "bt_hires_lock_enabled",
+                title = c.getString(R.string.bt_hires_lock_enabled),
+                summary = c.getString(R.string.bt_hires_lock_enabled_summary),
+            )
+            if (state.getBoolean("bt_hires_lock_enabled", false)) {
+                list(
+                    key = "bt_hires_codec_type",
+                    title = c.getString(R.string.bt_hires_codec_type),
+                    entries = arrayOf(
+                        c.getString(R.string.bt_hires_codec_auto),
+                        "LHDC V5",
+                        "LHDC V3 / V4",
+                        "LDAC",
+                        "aptX Adaptive",
+                        "aptX HD",
+                        "AAC",
+                    ),
+                    entryValues = arrayOf("-1", "19", "9", "4", "16", "3", "1"),
+                    default = "-1",
+                    summary = arraySummaryLine(
+                        c.getString(R.string.current_mode) + ": %s",
+                        c.getString(R.string.bt_hires_codec_type_summary),
+                    ),
+                )
+                list(
+                    key = "bt_hires_sample_rate",
+                    title = c.getString(R.string.bt_hires_sample_rate),
+                    entries = arrayOf(
+                        c.getString(R.string.bt_hires_auto_max),
+                        "192 kHz",
+                        "176.4 kHz",
+                        "96 kHz",
+                        "88.2 kHz",
+                        "48 kHz",
+                        "44.1 kHz",
+                    ),
+                    entryValues = arrayOf("0", "192000", "176400", "96000", "88200", "48000", "44100"),
+                    default = "192000",
+                    summary = arraySummaryLine(
+                        c.getString(R.string.current_mode) + ": %s",
+                        c.getString(R.string.bt_hires_sample_rate_summary),
+                    ),
+                )
+                list(
+                    key = "bt_hires_bits_per_sample",
+                    title = c.getString(R.string.bt_hires_bits_per_sample),
+                    entries = arrayOf(
+                        c.getString(R.string.bt_hires_auto_max),
+                        "32-bit",
+                        "24-bit",
+                        "16-bit",
+                    ),
+                    entryValues = arrayOf("0", "32", "24", "16"),
+                    default = "0",
+                    summary = arraySummaryLine(
+                        c.getString(R.string.current_mode) + ": %s",
+                        c.getString(R.string.bt_hires_bits_per_sample_summary),
+                    ),
+                )
+                list(
+                    key = "bt_hires_bitrate_mode",
+                    title = c.getString(R.string.bt_hires_bitrate_mode),
+                    entries = arrayOf(
+                        c.getString(R.string.bt_hires_bitrate_auto),
+                        c.getString(R.string.bt_hires_bitrate_max),
+                        c.getString(R.string.bt_hires_bitrate_high),
+                        c.getString(R.string.bt_hires_bitrate_stable),
+                        c.getString(R.string.bt_hires_bitrate_abr),
+                    ),
+                    entryValues = arrayOf("0", "max", "high", "stable", "abr"),
+                    default = "max",
+                    summary = arraySummaryLine(
+                        c.getString(R.string.current_mode) + ": %s",
+                        c.getString(R.string.bt_hires_bitrate_mode_summary),
+                    ),
+                )
+                switch(
+                    key = "bt_hires_keep_locked",
+                    title = c.getString(R.string.bt_hires_keep_locked),
+                    summary = c.getString(R.string.bt_hires_keep_locked_summary),
+                    default = true,
+                )
+            }
         }
     }
 }

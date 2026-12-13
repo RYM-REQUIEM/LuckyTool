@@ -105,7 +105,7 @@ androidComponents {
             val version = "$versionName($versionCode)"
             println("buildVersion -> $version ($buildType)")
 
-            output.outputFileName.set("LuckyTool_v${version}_${buildType}.apk")
+            output.outputFileName.set("RequiemTools_v${version}_${buildType}.apk")
             println("outputFileName -> ${output.outputFileName.get()}")
         }
     }

@@ -157,11 +157,13 @@ object LockScreenRelatedPage {
             switch(
                 key = "aosp_charging_animation",
                 title = c.getString(R.string.aosp_charging_animation),
+                summary = c.getString(R.string.aosp_charging_animation_summary),
             )
             if (state.getBoolean("aosp_charging_animation")) {
                 switch(
                     key = "aosp_charging_sound",
                     title = c.getString(R.string.aosp_charging_sound),
+                    summary = c.getString(R.string.aosp_charging_sound_summary),
                     default = true,
                 )
             }

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">LuckyTool</string>
+    <string name="app_name" translatable="false">RequiemTools</string>
     <!-- Application -->
-    <string name="xposeddescription">Xposed module for extended optimization of ColorOS, free forever\nIt is forbidden to share, reprint, steal and sell and other illegal purposes\nDeveloper: luckyzyx</string>
-    <string name="sharedUserLabel" translatable="false">LuckyTool user</string>
+    <string name="xposeddescription">RequiemTools (RyM-REQUIEM edition for ColorOS 16/17)\nExtended Xposed toolkit based on LuckyTool with ONextBox, OShin &amp; Bluetooth Hi-Res Audio Lock</string>
+    <string name="sharedUserLabel" translatable="false">RequiemTools user</string>
     <!-- Nav Menu -->
     <string name="nav_function">Function</string>
     <string name="nav_home">Home page</string>
@@ -1688,47 +1688,94 @@
     <string name="back_during_app_launch_goes_to_app">Back gesture during app opening stays in the app</string>
     <string name="back_during_app_launch_goes_to_app_summary">While an app is still opening, swiping back goes back a page in the app instead of returning to the home screen</string>
 
-    <!-- Ported enhancements (ONextBox & OShin) -->
+    <!-- Ported enhancements (ONextBox & OShin) & Help Summaries -->
     <string name="disable_gms_region_restriction">Remove GMS region restriction</string>
-    <string name="disable_gms_region_restriction_summary">Hide cn.google.services and services_updater features from PackageManager / SystemConfig</string>
+    <string name="disable_gms_region_restriction_summary">Hides cn.google.services and services_updater system features from PackageManager / SystemConfig so Play Store, Quick Share, Google Pay and Android Auto work without regional blocks.</string>
+    <string name="remove_gms_usage_restrictions_summary">Removes ColorOS CN/IN Google service restrictions, background limits and allows custom Remote Provisioning hostnames.</string>
+    <string name="replace_system_root_state_detection_summary">Hooks Oplus/Android framework root checks so system apps (Settings, OTA, SafeCenter, Banking) see an unmodified stock state.</string>
+    <string name="customized_gaussian_blur_effect_level_summary">Overrides ColorOS hardware blur tier (Level 3 = flagship real-time blur across Control Center, Recents, Folders and Drawers).</string>
+    <string name="ltpo_group_summary">Low-level DisplayModeDirector &amp; OplusRefreshRate hooks. Requires reboot. Use with care if you run custom 144 Hz DTBO.</string>
     <string name="enable_global_extreme_refresh_rate">Global extreme refresh rate (144 Hz)</string>
-    <string name="enable_global_extreme_refresh_rate_summary">Unlock peak/144 Hz refresh rate globally across apps (works with custom 144 Hz DTBO)</string>
+    <string name="enable_global_extreme_refresh_rate_summary">Unlocks peak/144 Hz refresh rate globally across all apps by removing ColorOS per-app FPS caps (works with custom 144 Hz DTBO).</string>
     <string name="force_fixed_refresh_rate_hz">Force fixed peak refresh rate (Hz)</string>
-    <string name="force_fixed_refresh_rate_hz_summary">0 = off; set 120 or 144 to lock minimum/peak refresh rate floor</string>
+    <string name="force_fixed_refresh_rate_hz_summary">0 = off. Set 120 or 144 to lock the minimum &amp; peak refresh rate floor so LTPO does not drop FPS in games or scrolling.</string>
     <string name="unlock_settings_144hz_refresh_rate">Unlock 144 Hz option in Display Settings</string>
-    <string name="unlock_settings_144hz_refresh_rate_summary">Expose 144 Hz refresh rate picker in ColorOS Settings without Realme device check</string>
+    <string name="unlock_settings_144hz_refresh_rate_summary">Exposes the 144 Hz refresh rate picker in ColorOS Display Settings without the Realme-only model gate (works with custom 144 Hz DTBO).</string>
     <string name="bypass_same_account_unlock_check">Bypass same-account unlock check</string>
-    <string name="bypass_same_account_unlock_check_summary">Allow cross-device interconnect / remote unlock without matching HeyTap account</string>
+    <string name="bypass_same_account_unlock_check_summary">Allows cross-device interconnect, tablet/PC sync and remote unlock without requiring identical HeyTap accounts.</string>
     <string name="show_real_battery">Show real battery percentage</string>
-    <string name="show_real_battery_summary">Read raw chip SOC from /sys/class/oplus_chg/battery/chip_soc</string>
+    <string name="show_real_battery_summary">Reads the unrounded raw gauge value directly from /sys/class/oplus_chg/battery/chip_soc instead of ColorOS smoothed percentage.</string>
     <string name="battery_bar_category">Status Bar Battery Bar</string>
+    <string name="battery_bar_category_summary">Draws a thin colored progress line across the screen edge that reflects live battery level and pulses while charging.</string>
     <string name="battery_bar_enabled">Enable battery bar</string>
+    <string name="battery_bar_enabled_summary">Shows a full-width battery gauge line along the top or bottom of the status bar (requires SystemUI restart).</string>
     <string name="battery_bar_height_dp">Battery bar thickness (dp)</string>
     <string name="battery_bar_position">Battery bar position</string>
     <string name="battery_bar_pos_top">Top</string>
     <string name="battery_bar_pos_bottom">Bottom</string>
     <string name="c16_stacked_signal_icon">ColorOS 16 stacked dual-SIM signal</string>
-    <string name="c16_stacked_signal_icon_summary">Restore compact ColorOS 16 dual-SIM stacked signal bars on ColorOS 17</string>
+    <string name="c16_stacked_signal_icon_summary">Injects the compact ColorOS 16 stacked dual-SIM signal layout on ColorOS 17 so two SIM cards take one icon slot instead of two.</string>
     <string name="hardware_indicator_category">Hardware Status Indicator</string>
+    <string name="hardware_indicator_category_summary">Live compact telemetry badge in the status bar showing thermal sensor &amp; memory load without opening an overlay app.</string>
     <string name="hardware_indicator_enabled">Enable status bar hardware indicator</string>
+    <string name="hardware_indicator_enabled_summary">Displays live hardware telemetry next to status bar icons (updates periodically with negligible battery impact).</string>
     <string name="hardware_indicator_show_temp">Show CPU/battery temperature</string>
+    <string name="hardware_indicator_show_temp_summary">Reads thermal zone / battery temperature in °C.</string>
     <string name="hardware_indicator_show_ram">Show free RAM</string>
+    <string name="hardware_indicator_show_ram_summary">Shows currently available system RAM (GB/MB).</string>
     <string name="soft_light_glass_category">SoftLight Glass &amp; Media Art</string>
+    <string name="soft_light_glass_category_summary">Enhances ColorOS 16/17 blur shaders &amp; glass surfaces in Control Center, Notifications and Media Player. Restart SystemUI after changes.</string>
     <string name="soft_light_glass_enabled">Enable SoftLight Glass blur enhancement</string>
+    <string name="soft_light_glass_enabled_summary">Master toggle for custom frosted/liquid glass blur hooks in SystemUI (reduces muddy gray tint and deepens backdrop blur).</string>
     <string name="soft_light_coui_pass">COUI material blur pass</string>
+    <string name="soft_light_coui_pass_summary">Patches COUI/OplusMaterial blur surfaces used by QS tiles, cards and dialogs.</string>
     <string name="soft_light_native_pass">Native OplusRenderEffect blur pass</string>
+    <string name="soft_light_native_pass_summary">Patches hardware-accelerated OplusRenderEffect / RenderNode backdrop shaders for deeper GPU blur.</string>
     <string name="soft_light_liquid_glass">Liquid glass style</string>
+    <string name="soft_light_liquid_glass_summary">Applies high-clarity translucent glass tint and brighter specular edge highlights (iOS 26 / Liquid Glass look).</string>
     <string name="soft_light_glass_strength">Glass blur strength (%)</string>
+    <string name="soft_light_glass_strength_summary">Scales blur radius relative to stock (100% = balanced default, 130–180% = heavy frosted glass).</string>
     <string name="big_media_art_enabled">Control Center big media album art</string>
+    <string name="big_media_art_enabled_summary">Stretches the active track cover artwork across the entire Control Center media card background.</string>
     <string name="big_media_art_dim">Album art dim opacity (%)</string>
+    <string name="big_media_art_dim_summary">Darkens the album art backdrop so white track titles and playback buttons stay readable (40–55% recommended).</string>
     <string name="fluid_cloud_recents_keep_capsule">Keep Fluid Cloud capsule in Recents</string>
+    <string name="fluid_cloud_recents_keep_capsule_summary">Prevents SystemUI from hiding active Fluid Cloud / Live Alert capsules when you open the Recents app switcher.</string>
     <string name="native_live_update_enabled">Enable native Live Update capsules</string>
+    <string name="native_live_update_enabled_summary">Unlocks Android 16/17 native Live Update status bar chips &amp; rich ongoing notifications in ColorOS Fluid Cloud.</string>
     <string name="fluid_cloud_battery_mode">Fluid Cloud charging capsule mode</string>
+    <string name="fluid_cloud_battery_mode_summary">Controls how charging info appears in the top Dynamic Island / Fluid Cloud pill (always visible or with live wattage).</string>
     <string name="fluid_cloud_battery_off">Default</string>
     <string name="fluid_cloud_battery_always">Always show</string>
     <string name="fluid_cloud_battery_detailed">Detailed wattage</string>
     <string name="aosp_charging_animation">AOSP charging ripple animation</string>
+    <string name="aosp_charging_animation_summary">Replaces the ColorOS lockscreen charging graphic with the clean Pixel/AOSP radial light-ripple effect.</string>
     <string name="aosp_charging_sound">Play AOSP charging sound</string>
+    <string name="aosp_charging_sound_summary">Plays the Pixel/AOSP chime when plugging in a charger while the AOSP animation is active.</string>
+    <string name="disable_audio_focus_summary">Lets multiple apps play audio simultaneously without pausing music when another app plays a short video or voice message.</string>
     <string name="aosp_volume_panel_enabled">AOSP native volume panel</string>
-    <string name="aosp_volume_panel_enabled_summary">Use native AOSP volume dialog and expanded volume panel (ColorOS 16/17, auto-fallback to stock)</string>
+    <string name="aosp_volume_panel_enabled_summary">Replaces ColorOS side volume slider with the native AOSP VolumeDialogPlugin (ColorOS 16/17) and routes expand to AOSP Volume Panel. Auto-falls back to stock on any error.</string>
+
+    <!-- Bluetooth Hi-Res Audio Lock -->
+    <string name="bt_hires_category">Bluetooth Hi-Res Audio Lock</string>
+    <string name="bt_hires_category_summary">Automatically sets codec, sample rate (up to 192 kHz), bit depth and bitrate when headphones connect — no more opening Developer Options every time. Requires com.android.bluetooth enabled in LSPosed scope; changes apply on next connect without reboot.</string>
+    <string name="bt_hires_lock_enabled">Auto-lock Bluetooth Hi-Res audio</string>
+    <string name="bt_hires_lock_enabled_summary">Hooks A2dpService in com.android.bluetooth to push your preferred sample rate, bit depth and LHDC/LDAC bitrate automatically on connect.</string>
+    <string name="bt_hires_codec_type">Preferred A2DP codec</string>
+    <string name="bt_hires_codec_type_summary">Auto keeps the active headset codec (e.g. LHDC V5 or LDAC). If a forced codec is unsupported by the connected headphones, keeps active codec safely.</string>
+    <string name="bt_hires_codec_auto">Auto (keep active headset codec)</string>
+    <string name="bt_hires_sample_rate">Target sample rate</string>
+    <string name="bt_hires_sample_rate_summary">Forces 192 kHz (or chosen rate) on connect. If a headset does not support 192 kHz (e.g. LDAC max 96 kHz), automatically steps down to its highest supported rate.</string>
+    <string name="bt_hires_auto_max">Auto (highest supported)</string>
+    <string name="bt_hires_bits_per_sample">Target bit depth</string>
+    <string name="bt_hires_bits_per_sample_summary">Auto picks 32-bit/24-bit automatically depending on headset capabilities (LHDC V5 uses 24-bit).</string>
+    <string name="bt_hires_bitrate_mode">LHDC / LDAC bitrate mode</string>
+    <string name="bt_hires_bitrate_mode_summary">Locks audio bitrate instead of letting Android fall back to ABR. Max = 1000 kbps (LHDC V5) / 990 kbps (LDAC).</string>
+    <string name="bt_hires_bitrate_auto">Keep headset default</string>
+    <string name="bt_hires_bitrate_max">Max quality (1000 kbps LHDC / 990 kbps LDAC)</string>
+    <string name="bt_hires_bitrate_high">High / Balanced (500 kbps LHDC / 660 kbps LDAC)</string>
+    <string name="bt_hires_bitrate_stable">Stable connection (400 kbps LHDC / 330 kbps LDAC)</string>
+    <string name="bt_hires_bitrate_abr">Adaptive bitrate (ABR)</string>
+    <string name="bt_hires_keep_locked">Re-apply after stack resets (calls / SCO)</string>
+    <string name="bt_hires_keep_locked_summary">If Bluetooth resets back to 48 kHz / ABR after a phone call, automatically restores your locked profile. Manual overrides in Developer Options are still respected until reconnect.</string>
 </resources>

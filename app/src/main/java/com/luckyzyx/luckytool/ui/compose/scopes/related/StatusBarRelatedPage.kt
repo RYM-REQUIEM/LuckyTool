@@ -153,10 +153,12 @@ object StatusBarRelatedPage {
                 switch(
                     key = "fluid_cloud_recents_keep_capsule",
                     title = c.getString(R.string.fluid_cloud_recents_keep_capsule),
+                    summary = c.getString(R.string.fluid_cloud_recents_keep_capsule_summary),
                 )
                 switch(
                     key = "native_live_update_enabled",
                     title = c.getString(R.string.native_live_update_enabled),
+                    summary = c.getString(R.string.native_live_update_enabled_summary),
                 )
                 list(
                     key = "fluid_cloud_battery_mode",
@@ -168,7 +170,8 @@ object StatusBarRelatedPage {
                     ),
                     entryValues = arrayOf("0", "1", "2"),
                     default = "0",
-                    summary = c.getString(R.string.current_mode) + ": %s",
+                    summary = c.getString(R.string.current_mode) + ": %s\n" +
+                        c.getString(R.string.fluid_cloud_battery_mode_summary),
                 )
             }
         }

@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name" translatable="false">LuckyTool</string>
+    <string name="app_name" translatable="false">RequiemTools</string>
     <!-- Application -->
     <string name="xposeddescription">ColorOS için gelişmiş optimizasyon sağlayan Xposed modülü, sonsuza dek ücretsiz.\nPaylaşmak, kopyalamak, çalmak ve satmak başta olmak üzere yasadışı kullanımlar yasaktır.\nGeliştirici: luckyzyx</string>
-    <string name="sharedUserLabel" translatable="false">LuckyTool user</string>
+    <string name="sharedUserLabel" translatable="false">RequiemTools user</string>
     <!-- Nav Menu -->
     <string name="nav_function">İşlevler</string>
     <string name="nav_home">Ana Sayfa</string>

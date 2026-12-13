@@ -33,10 +33,14 @@ object StatusBarBatteryPage {
             title = c.getString(R.string.show_real_battery),
             summary = c.getString(R.string.show_real_battery_summary),
         )
-        group(title = c.getString(R.string.battery_bar_category)) {
+        group(
+            title = c.getString(R.string.battery_bar_category),
+            summary = c.getString(R.string.battery_bar_category_summary),
+        ) {
             switch(
                 key = "battery_bar_enabled",
                 title = c.getString(R.string.battery_bar_enabled),
+                summary = c.getString(R.string.battery_bar_enabled_summary),
             )
             if (state.getBoolean("battery_bar_enabled")) {
                 slider(

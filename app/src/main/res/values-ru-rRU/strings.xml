@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Application -->
-    <string name="xposeddescription">Модуль Xposed для расширенной оптимизации ColorOS, бесплатный навсегда\nЗапрещено распространять, перепечатывать, красть и продавать, а также использовать в других незаконных целях\nРазработчик: luckyzyx</string>
+    <string name="xposeddescription">RequiemTools (сборка RyM-REQUIEM для ColorOS 16/17)\nРасширенный Xposed-инструментарий на базе LuckyTool с функциями ONextBox, OShin и авто-локом Bluetooth Hi-Res аудио</string>
     <!-- Nav Menu -->
     <string name="nav_function">Функции</string>
     <string name="nav_home">Главная</string>
@@ -1059,47 +1059,94 @@
     <string name="select_color">Выбрать цвет</string>
     <string name="current_color">Текущий цвет: %1$s</string>
 
-    <!-- Портированные функции (ONextBox & OShin) -->
+    <!-- Портированные функции (ONextBox & OShin) и подробные справки -->
     <string name="disable_gms_region_restriction">Снять региональные ограничения GMS</string>
-    <string name="disable_gms_region_restriction_summary">Скрывает флаги cn.google.services и services_updater в PackageManager / SystemConfig</string>
+    <string name="disable_gms_region_restriction_summary">Скрывает системные флаги cn.google.services и services_updater в PackageManager / SystemConfig, чтобы Google Play, Quick Share, Google Pay и Android Auto работали без региональных ограничений.</string>
+    <string name="remove_gms_usage_restrictions_summary">Снимает ограничения ColorOS на фоновую работу сервисов Google и открывает смену хоста Remote Provisioning (для обхода блокировок аттестации).</string>
+    <string name="replace_system_root_state_detection_summary">Подменяет системные проверки root во фреймворке Oplus/Android, чтобы Настройки, OTA, Безопасность и системные сервисы видели нерутированное состояние.</string>
+    <string name="customized_gaussian_blur_effect_level_summary">Переопределяет уровень аппаратного размытия ColorOS (Уровень 3 = флагманский живой блюр в шторке, недавних, папках и меню).</string>
+    <string name="ltpo_group_summary">Низкоуровневые хуки DisplayModeDirector и OplusRefreshRate. Требуют перезагрузки. Актуально для кастомного DTBO 144 Гц и игр, где система режет частоту.</string>
     <string name="enable_global_extreme_refresh_rate">Глобальная повышенная герцовка (144 Гц)</string>
-    <string name="enable_global_extreme_refresh_rate_summary">Разблокирует 144 Гц во всех приложениях (в том числе с кастомным DTBO 144 Гц)</string>
+    <string name="enable_global_extreme_refresh_rate_summary">Снимает лимиты ColorOS на частоту по приложениям и разблокирует пиковые 144 Гц глобально (работает с кастомным DTBO 144 Гц).</string>
     <string name="force_fixed_refresh_rate_hz">Принудительная фиксация частоты (Гц)</string>
-    <string name="force_fixed_refresh_rate_hz_summary">0 = выкл.; укажите 120 или 144 для фиксации минимальной/пиковой частоты</string>
+    <string name="force_fixed_refresh_rate_hz_summary">0 = выкл. Укажите 120 или 144, чтобы зафиксировать нижний/верхний порог частоты и запретить LTPO сбрасывать Гц в играх и при прокрутке.</string>
     <string name="unlock_settings_144hz_refresh_rate">Открыть 144 Гц в настройках экрана</string>
-    <string name="unlock_settings_144hz_refresh_rate_summary">Показывает переключатель 144 Гц в настройках ColorOS без проверки Realme</string>
+    <string name="unlock_settings_144hz_refresh_rate_summary">Открывает пункт выбора 144 Гц прямо в «Настройках экрана» ColorOS без проверки модели Realme (удобно вместо команд из Termux при кастомном DTBO).</string>
     <string name="bypass_same_account_unlock_check">Обход проверки одного аккаунта при разблокировке</string>
-    <string name="bypass_same_account_unlock_check_summary">Разрешает связку/разблокировку между устройствами без совпадения аккаунта HeyTap</string>
+    <string name="bypass_same_account_unlock_check_summary">Разрешает кросс-устройственную связку, планшет/ПК-синхронизацию и разблокировку без совпадения аккаунта HeyTap.</string>
     <string name="show_real_battery">Показывать реальный заряд батареи</string>
-    <string name="show_real_battery_summary">Берёт реальный процент напрямую с чипа (/sys/class/oplus_chg/battery/chip_soc)</string>
+    <string name="show_real_battery_summary">Читает сырой процент напрямую с контроллера (/sys/class/oplus_chg/battery/chip_soc) вместо сглаженных цифр ColorOS (где 100% держится слишком долго, а последние 10% тают).</string>
     <string name="battery_bar_category">Полоса заряда в статус-баре</string>
+    <string name="battery_bar_category_summary">Рисует тонкую цветную полосу по всей ширине верхнего или нижнего края статус-бара с отображением заряда и анимацией зарядки.</string>
     <string name="battery_bar_enabled">Включить полосу заряда</string>
+    <string name="battery_bar_enabled_summary">Добавляет тонкую линию уровня батареи вдоль кромки экрана (после включения перезапустите SystemUI).</string>
     <string name="battery_bar_height_dp">Толщина полосы (dp)</string>
     <string name="battery_bar_position">Позиция полосы</string>
     <string name="battery_bar_pos_top">Сверху</string>
     <string name="battery_bar_pos_bottom">Снизу</string>
     <string name="c16_stacked_signal_icon">Компактный двойной сигнал ColorOS 16</string>
-    <string name="c16_stacked_signal_icon_summary">Возвращает двухэтажную иконку сигнала двух SIM из ColorOS 16 на ColorOS 17</string>
+    <string name="c16_stacked_signal_icon_summary">Встраивает компактный двухэтажный индикатор сигнала для двух SIM из ColorOS 16 поверх ColorOS 17 — две симки занимают место одной иконки.</string>
     <string name="hardware_indicator_category">Индикатор железа в статус-баре</string>
+    <string name="hardware_indicator_category_summary">Компактная телеметрия в реальном времени прямо в статус-баре — температура и свободная ОЗУ без сторонних оверлеев.</string>
     <string name="hardware_indicator_enabled">Включить индикатор состояния железа</string>
+    <string name="hardware_indicator_enabled_summary">Выводит живые показатели рядом с иконками статус-бара (обновляется периодически, почти не влияет на батарею).</string>
     <string name="hardware_indicator_show_temp">Показывать температуру</string>
+    <string name="hardware_indicator_show_temp_summary">Выводит температуру CPU / батареи в °C.</string>
     <string name="hardware_indicator_show_ram">Показывать свободную ОЗУ</string>
+    <string name="hardware_indicator_show_ram_summary">Выводит объём доступной оперативной памяти (ГБ/МБ).</string>
     <string name="soft_light_glass_category">SoftLight Glass и обложки плеера</string>
+    <string name="soft_light_glass_category_summary">Тяжёлые графические хуки шейдеров размытия и стекла в шторке, уведомлениях и плеере ColorOS 16/17. После изменений перезапустите SystemUI.</string>
     <string name="soft_light_glass_enabled">Улучшенное стекло и размытие (SoftLight Glass)</string>
+    <string name="soft_light_glass_enabled_summary">Главный переключатель кастомного матового/стеклянного размытия SystemUI — убирает мутную серую подложку и делает фон чище и глубже.</string>
     <string name="soft_light_coui_pass">Обработка COUI-размытия</string>
+    <string name="soft_light_coui_pass_summary">Патчит слои COUI/OplusMaterial, отвечающие за плитки шторки, карточки уведомлений и диалоги.</string>
     <string name="soft_light_native_pass">Обработка нативного OplusRenderEffect</string>
+    <string name="soft_light_native_pass_summary">Патчит аппаратные GPU-шейдеры OplusRenderEffect / RenderNode для более глубокого и плавного фонового размытия.</string>
     <string name="soft_light_liquid_glass">Стиль «жидкое стекло» (Liquid Glass)</string>
+    <string name="soft_light_liquid_glass_summary">Включает высокопрозрачное стекло с яркими световыми бликами по граням (в стиле iOS 26 / Liquid Glass).</string>
     <string name="soft_light_glass_strength">Сила размытия (%)</string>
+    <string name="soft_light_glass_strength_summary">Масштабирует радиус размытия относительно стока (100% = баланс, 130–180% = густое матовое стекло).</string>
     <string name="big_media_art_enabled">Большая обложка альбома в плеере шторки</string>
+    <string name="big_media_art_enabled_summary">Растягивает обложку текущего трека на весь фон карточки медиаплеера в центре управления.</string>
     <string name="big_media_art_dim">Затемнение обложки (%)</string>
+    <string name="big_media_art_dim_summary">Степень затемнения фона обложки, чтобы белые названия треков и кнопки управления оставались хорошо читаемыми (оптимально 40–55%).</string>
     <string name="fluid_cloud_recents_keep_capsule">Не скрывать капсулу Fluid Cloud в недавних</string>
+    <string name="fluid_cloud_recents_keep_capsule_summary">Запрещает SystemUI прятать активную капсулу Fluid Cloud / Live Alert при открытии меню недавних приложений.</string>
     <string name="native_live_update_enabled">Включить нативные Live Update капсулы</string>
+    <string name="native_live_update_enabled_summary">Разблокирует нативные капсулы Live Updates (Android 16/17) для сторонних приложений и навигаторов в динамическом острове Fluid Cloud.</string>
     <string name="fluid_cloud_battery_mode">Капсула зарядки Fluid Cloud</string>
+    <string name="fluid_cloud_battery_mode_summary">Управляет отображением зарядки в верхней капсуле Fluid Cloud (всегда показывать или выводить детальную мощность в ваттах).</string>
     <string name="fluid_cloud_battery_off">По умолчанию</string>
     <string name="fluid_cloud_battery_always">Всегда показывать</string>
     <string name="fluid_cloud_battery_detailed">Подробная мощность</string>
     <string name="aosp_charging_animation">Анимация зарядки AOSP</string>
+    <string name="aosp_charging_animation_summary">Заменяет стандартную анимацию зарядки ColorOS на экране блокировки на чистую радиальную волну в стиле Pixel/AOSP.</string>
     <string name="aosp_charging_sound">Звук подключения зарядки AOSP</string>
+    <string name="aosp_charging_sound_summary">Проигрывает фирменный звук зарядки Pixel/AOSP при подключении кабеля (когда активна анимация AOSP).</string>
+    <string name="disable_audio_focus_summary">Позволяет нескольким приложениям играть звук одновременно (музыка не ставится на паузу при запуске видео, голосовых или игр).</string>
     <string name="aosp_volume_panel_enabled">Нативная панель громкости AOSP</string>
-    <string name="aosp_volume_panel_enabled_summary">Включает панель громкости AOSP и расширенное меню (ColorOS 16/17, автооткат на сток при сбое)</string>
+    <string name="aosp_volume_panel_enabled_summary">Заменяет боковой ползунок ColorOS на нативный AOSP VolumeDialogPlugin (ColorOS 16/17) с расширенной панелью громкости. При любом сбое сам откатывается на сток.</string>
+
+    <!-- Авто-лок Bluetooth Hi-Res аудио -->
+    <string name="bt_hires_category">Bluetooth Hi-Res аудио (LHDC / LDAC)</string>
+    <string name="bt_hires_category_summary">Автоматически выставляет выбранный кодек, частоту дискретизации (до 192 кГц), разрядность и битрейт при подключении наушников — больше не нужно каждый раз лезть в «Для разработчиков». В LSPosed должен быть отмечен com.android.bluetooth; смена настроек работает сразу со следующего переподключения без перезагрузки.</string>
+    <string name="bt_hires_lock_enabled">Автофиксация Hi-Res параметров наушников</string>
+    <string name="bt_hires_lock_enabled_summary">Хукает A2dpService в com.android.bluetooth и при каждом подключении наушников переводит их на заданную частоту, битность и битрейт LHDC/LDAC.</string>
+    <string name="bt_hires_codec_type">Предпочтительный кодек A2DP</string>
+    <string name="bt_hires_codec_type_summary">«Авто» оставляет активный кодек наушников (например LHDC V5 или LDAC). Если выбранный принудительно кодек не поддерживается наушниками, останется текущий.</string>
+    <string name="bt_hires_codec_auto">Авто (оставить кодек наушников)</string>
+    <string name="bt_hires_sample_rate">Целевая частота дискретизации</string>
+    <string name="bt_hires_sample_rate_summary">Переводит наушники в 192 кГц (или выбранную частоту) при подключении. Если наушники не тянут 192 кГц (например LDAC до 96 кГц), автоматически выберет максимальную поддерживаемую.</string>
+    <string name="bt_hires_auto_max">Авто (максимум наушников)</string>
+    <string name="bt_hires_bits_per_sample">Разрядность (бит/сэмпл)</string>
+    <string name="bt_hires_bits_per_sample_summary">«Авто» сам подберёт максимум наушников (для LHDC V5 это 24-bit, для LDAC — до 32-bit).</string>
+    <string name="bt_hires_bitrate_mode">Битрейт LHDC / LDAC</string>
+    <string name="bt_hires_bitrate_mode_summary">Фиксирует битрейт вместо сброса на адаптивный ABR. Максимум = 1000 кбит/с (LHDC V5) или 990 кбит/с (LDAC).</string>
+    <string name="bt_hires_bitrate_auto">Как по умолчанию у наушников</string>
+    <string name="bt_hires_bitrate_max">Максимум качества (1000 кбит/с LHDC / 990 кбит/с LDAC)</string>
+    <string name="bt_hires_bitrate_high">Высокий / Баланс (500 кбит/с LHDC / 660 кбит/с LDAC)</string>
+    <string name="bt_hires_bitrate_stable">Стабильная связь (400 кбит/с LHDC / 330 кбит/с LDAC)</string>
+    <string name="bt_hires_bitrate_abr">Адаптивный битрейт (ABR)</string>
+    <string name="bt_hires_keep_locked">Восстанавливать после сбросов (звонки / SCO)</string>
+    <string name="bt_hires_keep_locked_summary">Если Bluetooth после звонка сбросил наушники обратно в 48 кГц / ABR — автоматически вернёт ваш профиль. Если вы сами сменили кодек вручную в «Для разработчиков», хук не мешает до следующего переподключения.</string>
 </resources>

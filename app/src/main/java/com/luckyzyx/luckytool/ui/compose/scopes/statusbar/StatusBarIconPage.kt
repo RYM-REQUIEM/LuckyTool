@@ -135,20 +135,26 @@ object StatusBarIconPage {
                 }
             }
         }
-        group(title = c.getString(R.string.hardware_indicator_category)) {
+        group(
+            title = c.getString(R.string.hardware_indicator_category),
+            summary = c.getString(R.string.hardware_indicator_category_summary),
+        ) {
             switch(
                 key = "hardware_indicator_enabled",
                 title = c.getString(R.string.hardware_indicator_enabled),
+                summary = c.getString(R.string.hardware_indicator_enabled_summary),
             )
             if (state.getBoolean("hardware_indicator_enabled")) {
                 switch(
                     key = "hardware_indicator_show_temp",
                     title = c.getString(R.string.hardware_indicator_show_temp),
+                    summary = c.getString(R.string.hardware_indicator_show_temp_summary),
                     default = true,
                 )
                 switch(
                     key = "hardware_indicator_show_ram",
                     title = c.getString(R.string.hardware_indicator_show_ram),
+                    summary = c.getString(R.string.hardware_indicator_show_ram_summary),
                     default = false,
                 )
             }
