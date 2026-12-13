@@ -10,8 +10,6 @@ import com.luckyzyx.luckytool.hook.scopes.camera.HookCameraConfig
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveCameraFlashLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveFilterModelLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveWatermarkWordLimit
-import com.luckyzyx.luckytool.hook.scopes.camera.opcamerapro.OpCameraProCameraHooks
-import com.luckyzyx.luckytool.hook.scopes.camera.watermark.CustomWatermarkHook
 import com.luckyzyx.luckytool.hook.utils.getAppVerInfo
 import com.luckyzyx.luckytool.utils.A13
 import com.luckyzyx.luckytool.utils.DexkitUtils
@@ -23,23 +21,17 @@ object HookCamera : YukiBaseHooker() {
     override fun onHook() {
         val osCode = getOSVersionCode
 
-        //HookCameraConfig (always load — do not gate behind cached appVer)
-        if (SDK >= A13) loadHooker(HookCameraConfig)
-
         val appVer = preferences(ModulePrefs).getAppVerInfo(packageName)
+        if (appVer?.versionCommit.isNullOrBlank()) return
 
         //Source BuildConfig
         val brand = "com.oplus.camera.filter.BuildConfig".toClassOrNull()?.resolve()
             ?.firstField { name = "FLAVOR_b" }?.get<String>() ?: ""
 
+        //HookCameraConfig
+        if (SDK >= A13) loadHooker(HookCameraConfig)
+
         DexkitUtils.create(appInfo.sourceDir) { dexKitBridge ->
-            //内置 OPCameraPro 相机增强 (always run when enabled, independent of appVer cache)
-            loadHooker(OpCameraProCameraHooks(dexKitBridge))
-            //原生兼容自定义水印引擎
-            loadHooker(CustomWatermarkHook(dexKitBridge))
-
-            if (appVer?.versionCommit.isNullOrBlank()) return@create
-
             //自定义机型水印
             val isRealme = brand.contains("realme", true)
             if (SDK >= A13 && isRealme.not()) loadHooker(CustomModelWaterMark(dexKitBridge))

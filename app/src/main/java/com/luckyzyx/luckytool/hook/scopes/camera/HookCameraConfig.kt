@@ -23,13 +23,8 @@ object HookCameraConfig : YukiBaseHooker() {
             }
 
             //AI大师水印
-            if (preferences(ModulePrefs).getBoolean("enable_ai_master_watermark", false) ||
-                preferences(ModulePrefs).getBoolean("req_cwm_enabled", false)
-            ) {
+            if (preferences(ModulePrefs).getBoolean("enable_ai_master_watermark", false)) {
                 put("com.oplus.camera.support.ai.master.watermark", true)
-                put("com.oplus.watermark.edit.in.gallery.support", true)
-                put("com.oplus.watermark.master.enable", true)
-                put("com.oplus.watermark.edit.enable", true)
             }
 
             //画框颜色 色卡贴纸

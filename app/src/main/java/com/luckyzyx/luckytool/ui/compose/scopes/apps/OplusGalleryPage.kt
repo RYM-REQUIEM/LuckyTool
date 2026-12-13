@@ -110,29 +110,5 @@ object OplusGalleryPage {
                 )
             }
         }
-        // Встроенный OPCameraPro (Галерея AI и водяные знаки)
-        group(
-            title = c.getString(R.string.opgal_pro_category),
-            summary = c.getString(R.string.opgal_pro_category_summary),
-        ) {
-            switch(
-                key = "opcam_pro_enabled",
-                title = c.getString(R.string.opcam_pro_enabled),
-                summary = c.getString(R.string.opcam_pro_enabled_summary),
-            )
-            if (state.getBoolean("opcam_pro_enabled", false)) {
-                switch(key = "opgal_ai_composition", title = c.getString(R.string.opgal_ai_composition))
-                switch(key = "opgal_ai_eliminate", title = c.getString(R.string.opgal_ai_eliminate))
-                switch(key = "opgal_ai_deblur", title = c.getString(R.string.opgal_ai_deblur))
-                switch(key = "opgal_ai_enhance", title = c.getString(R.string.opgal_ai_enhance))
-                switch(key = "opgal_ai_dereflection", title = c.getString(R.string.opgal_ai_dereflection))
-                switch(key = "opgal_ai_best_take", title = c.getString(R.string.opgal_ai_best_take))
-                switch(key = "opgal_ai_lighting", title = c.getString(R.string.opgal_ai_lighting))
-                switch(key = "opgal_olive_proxdr", title = c.getString(R.string.opgal_olive_proxdr))
-                switch(key = "opgal_lumo_wm", title = c.getString(R.string.opgal_lumo_wm))
-                switch(key = "opcam_hasselblad_wm", title = c.getString(R.string.opcam_hasselblad_wm), summary = c.getString(R.string.opcam_hasselblad_wm_summary))
-                switch(key = "opcam_gr_wm", title = c.getString(R.string.opcam_gr_wm), summary = c.getString(R.string.opcam_gr_wm_summary))
-            }
-        }
     }
 }

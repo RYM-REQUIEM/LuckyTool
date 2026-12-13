@@ -143,19 +143,27 @@ class ForceEnableRecentTaskMemoryDisplay(val dexKitBridge: DexKitBridge) : YukiB
                 PANEL.toClass().resolve().firstField { this.name = name }
             }
 
-            fun showMemoryInfo(panel: Any) {
+            var lastRefreshTime = 0L
+
+            fun showMemoryInfo(panel: Any, force: Boolean = false) {
                 forceSwitch()
                 val tv = memText?.copy()?.of(panel)?.get<TextView>() ?: return
-                if (tv.visibility == 0) return
+                val now = android.os.SystemClock.elapsedRealtime()
+                if (!force && tv.visibility == 0 && (now - lastRefreshTime) < 600L) return
+                lastRefreshTime = now
                 val instance = singletonSwitch?.get<Any?>()
                 val text = if (instance != null && memInfo != null) {
-                    val info = memInfo.first.copy().of(instance).invoke(false)
-                    info?.let { memInfoText?.copy()?.of(it)?.get<String>() }
+                    runCatching {
+                        val info = memInfo.first.copy().of(instance).invoke(false)
+                        info?.let { memInfoText?.copy()?.of(it)?.get<String>() }
+                    }.getOrNull()
                 } else null
                 if (!text.isNullOrEmpty()) {
-                    tv.text = text
+                    if (tv.text?.toString() != text) tv.text = text
                     tv.isVisible = true
-                } else panelUpdate?.invoke(false)
+                } else {
+                    runCatching { panelUpdate?.invoke(panel, false) }
+                }
             }
 
             // 宿主只在面板重建时填文本，已存在的面板会一直隐藏，所以读开关与显示动画时各补一次
@@ -172,7 +180,7 @@ class ForceEnableRecentTaskMemoryDisplay(val dexKitBridge: DexKitBridge) : YukiB
                 }.apply {
                     checkDataList("ForceEnableRecentTaskMemoryDisplay getIsMem")
                 }.singleOrNull()?.getMethodInstance(hostClassLoader!!)?.hook {
-                    before { showMemoryInfo(instance<Any>()) }
+                    before { showMemoryInfo(instance<Any>(), force = true) }
                 }
             }
             dexKitBridge.findClass {
@@ -188,7 +196,7 @@ class ForceEnableRecentTaskMemoryDisplay(val dexKitBridge: DexKitBridge) : YukiB
                 }.apply {
                     checkDataList("ForceEnableRecentTaskMemoryDisplay setVisibilityAlpha")
                 }.singleOrNull()?.getMethodInstance(hostClassLoader!!)?.hook {
-                    after { showMemoryInfo(instance<Any>()) }
+                    after { showMemoryInfo(instance<Any>(), force = false) }
                 }
             }
 
