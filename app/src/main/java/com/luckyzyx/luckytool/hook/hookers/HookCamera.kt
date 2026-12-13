@@ -10,6 +10,7 @@ import com.luckyzyx.luckytool.hook.scopes.camera.HookCameraConfig
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveCameraFlashLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveFilterModelLimit
 import com.luckyzyx.luckytool.hook.scopes.camera.RemoveWatermarkWordLimit
+import com.luckyzyx.luckytool.hook.scopes.camera.opcamerapro.OpCameraProCameraHooks
 import com.luckyzyx.luckytool.hook.utils.getAppVerInfo
 import com.luckyzyx.luckytool.utils.A13
 import com.luckyzyx.luckytool.utils.DexkitUtils
@@ -53,6 +54,9 @@ object HookCamera : YukiBaseHooker() {
             if (preferences(ModulePrefs).getBoolean("remove_camera_flash_limit", false)) {
                 if (osCode >= 26) loadHooker(RemoveCameraFlashLimit(dexKitBridge))
             }
+
+            //内置 OPCameraPro 相机增强
+            loadHooker(OpCameraProCameraHooks(dexKitBridge))
         }
 
         //移除滤镜机型限制

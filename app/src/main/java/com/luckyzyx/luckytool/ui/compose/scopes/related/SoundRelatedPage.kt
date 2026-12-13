@@ -40,7 +40,7 @@ object SoundRelatedPage {
         pageKey = "sound_related",
         prefsName = ModulePrefs,
         packName = "com.android.systemui",
-        scopes = arrayOf("com.android.systemui", "com.android.settings", "com.android.bluetooth"),
+        scopes = arrayOf("com.android.systemui", "com.android.settings", "com.android.bluetooth", "com.oplus.melody"),
         restartEnabled = true,
     ) {
         val c = requireNotNull(context) { "PageScreen 未注入 Context" }
@@ -154,6 +154,11 @@ object SoundRelatedPage {
                 title = c.getString(R.string.aosp_volume_panel_enabled),
                 summary = c.getString(R.string.aosp_volume_panel_enabled_summary),
             )
+            switch(
+                key = "hide_volume_live_caption_button",
+                title = c.getString(R.string.hide_volume_live_caption_button),
+                summary = c.getString(R.string.hide_volume_live_caption_button_summary),
+            )
         }
         group(
             title = c.getString(R.string.bt_hires_category),
@@ -225,11 +230,12 @@ object SoundRelatedPage {
                     entries = arrayOf(
                         c.getString(R.string.bt_hires_bitrate_auto),
                         c.getString(R.string.bt_hires_bitrate_max),
+                        c.getString(R.string.bt_hires_bitrate_quality),
                         c.getString(R.string.bt_hires_bitrate_high),
                         c.getString(R.string.bt_hires_bitrate_stable),
                         c.getString(R.string.bt_hires_bitrate_abr),
                     ),
-                    entryValues = arrayOf("0", "max", "high", "stable", "abr"),
+                    entryValues = arrayOf("0", "max", "quality", "high", "stable", "abr"),
                     default = "max",
                     summary = arraySummaryLine(
                         c.getString(R.string.current_mode) + ": %s",
@@ -243,6 +249,11 @@ object SoundRelatedPage {
                     default = true,
                 )
             }
+            switch(
+                key = "melody_cn_unlock_enabled",
+                title = c.getString(R.string.melody_cn_unlock_enabled),
+                summary = c.getString(R.string.melody_cn_unlock_enabled_summary),
+            )
         }
     }
 }

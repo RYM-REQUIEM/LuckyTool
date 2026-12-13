@@ -33,11 +33,13 @@ object BluetoothHiResAudioLock : YukiBaseHooker() {
     private const val CODEC_LHDC_V3 = 9
     private const val CODEC_LHDC_V5 = 19
 
-    // Verified from ColorOS 17 Bluetooth.apk & live OnePlus 13R dumpsys bluetooth_manager
-    private const val LHDC_BITRATE_MAX = 32774L      // 0x8006 -> 1000 kbps (V5) / 900 kbps (V3)
-    private const val LHDC_BITRATE_HIGH = 32773L     // 0x8005 -> 500 kbps
-    private const val LHDC_BITRATE_STABLE = 32772L   // 0x8004 -> 400 kbps
-    private const val LHDC_BITRATE_ABR = 32777L      // 0x8009 -> Adaptive (ABR)
+    // Verified from ColorOS 17 Settings.apk BluetoothLhdcAudioQualityPreferenceController:
+    // MAGIC_NUMBER = 32768 (0x8000), index 0..4 -> +5, +6, +7, +8, +9
+    private const val LHDC_BITRATE_STABLE = 32773L   // 0x8005 -> INDEX_0: 400 kbps (Connection)
+    private const val LHDC_BITRATE_HIGH = 32774L     // 0x8006 -> INDEX_1: 500–560 kbps (Balanced)
+    private const val LHDC_BITRATE_QUALITY = 32775L  // 0x8007 -> INDEX_2: 900–1000 kbps (Quality)
+    private const val LHDC_BITRATE_MAX = 32776L      // 0x8008 -> INDEX_3: Max LHDC V5 (1000+ kbps)
+    private const val LHDC_BITRATE_ABR = 32777L      // 0x8009 -> INDEX_4: Adaptive (ABR)
 
     private const val LDAC_BITRATE_MAX = 1000L       // 990 kbps (Quality)
     private const val LDAC_BITRATE_HIGH = 1001L      // 660 kbps (Balanced)
@@ -331,13 +333,14 @@ object BluetoothHiResAudioLock : YukiBaseHooker() {
         return when (codecType) {
             CODEC_LHDC_V5, CODEC_LHDC_V3 -> when (bitrateMode) {
                 "max" -> LHDC_BITRATE_MAX
+                "quality" -> LHDC_BITRATE_QUALITY
                 "high" -> LHDC_BITRATE_HIGH
                 "stable" -> LHDC_BITRATE_STABLE
                 "abr" -> LHDC_BITRATE_ABR
                 else -> if (sameCodec) current.codecSpecific1 else 0L
             }
             CODEC_LDAC -> when (bitrateMode) {
-                "max" -> LDAC_BITRATE_MAX
+                "max", "quality" -> LDAC_BITRATE_MAX
                 "high" -> LDAC_BITRATE_HIGH
                 "stable" -> LDAC_BITRATE_STABLE
                 "abr" -> LDAC_BITRATE_ABR

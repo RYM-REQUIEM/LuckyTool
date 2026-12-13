@@ -34,6 +34,7 @@ import com.luckyzyx.luckytool.hook.hookers.HookLinker
 import com.luckyzyx.luckytool.hook.hookers.HookMarket
 import com.luckyzyx.luckytool.hook.hookers.HookMcs
 import com.luckyzyx.luckytool.hook.hookers.HookMediaController
+import com.luckyzyx.luckytool.hook.hookers.HookMelody
 import com.luckyzyx.luckytool.hook.hookers.HookMetis
 import com.luckyzyx.luckytool.hook.hookers.HookMultiApp
 import com.luckyzyx.luckytool.hook.hookers.HookMyDevices
@@ -130,6 +131,7 @@ import java.io.File
         "com.oplus.eyeprotect",
         "com.oplus.subsys",
         "com.oplus.mediacontroller",
+        "com.oplus.melody",
         "com.oplus.exsystemservice",
         "com.oplus.keyguard.clock.base",
         "com.oplus.keyguard.personality.clocks",
@@ -333,6 +335,9 @@ class MainHook : YukiHookXposedModule {
 
         //MediaController
         loadApp("com.oplus.mediacontroller", HookMediaController)
+
+        //无线耳机 (Melody CN 3D/主题/流体云胶囊解锁)
+        loadApp("com.oplus.melody", HookMelody)
 
         //无网畅聊
         loadApp("com.oplus.beaconlink", HookBeaconLink)

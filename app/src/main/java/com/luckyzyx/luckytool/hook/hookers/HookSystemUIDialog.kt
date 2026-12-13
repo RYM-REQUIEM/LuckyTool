@@ -7,6 +7,7 @@ import com.luckyzyx.luckytool.hook.scopes.systemui.DisableHeadphoneHighVolumeWar
 import com.luckyzyx.luckytool.hook.scopes.systemui.DisableVolumeBarThicknessEffect
 import com.luckyzyx.luckytool.hook.scopes.systemui.EnableVolumeBarPercentDisplay
 import com.luckyzyx.luckytool.hook.scopes.systemui.ForceShowToastIcon
+import com.luckyzyx.luckytool.hook.scopes.systemui.HideVolumeLiveCaption
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveLowBatteryDialogWarning
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveStartRecordingOrCastingDialog
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveUSBConnectDialog
@@ -25,6 +26,9 @@ object HookSystemUIDialog : YukiBaseHooker() {
 
         //AOSP 原生音量面板 (ONextBox C16/C17)
         loadHooker(AospVolumePanel)
+
+        //移除音量面板实时字幕 (Live Caption) 按钮
+        loadHooker(HideVolumeLiveCaption)
 
         //启用音量条百分比显示
         if (preferences(ModulePrefs).getBoolean("enable_volume_bar_percent_display", false)) {
