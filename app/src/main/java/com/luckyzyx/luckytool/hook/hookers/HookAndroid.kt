@@ -22,11 +22,13 @@ import com.luckyzyx.luckytool.hook.scopes.android.EnableVideoMemcFrameInsertion
 import com.luckyzyx.luckytool.hook.scopes.android.ForceAllAppsSupportSplitScreen
 import com.luckyzyx.luckytool.hook.scopes.android.ForceEnable32BitSupport
 import com.luckyzyx.luckytool.hook.scopes.android.HookFloatMirageWindow
+import com.luckyzyx.luckytool.hook.scopes.android.GmsRegionRestriction
 import com.luckyzyx.luckytool.hook.scopes.android.HookGMSRestrict
 import com.luckyzyx.luckytool.hook.scopes.android.HookIPackageManager
 import com.luckyzyx.luckytool.hook.scopes.android.HookMediaProjectionManager
 import com.luckyzyx.luckytool.hook.scopes.android.HookOplusWifiService
 import com.luckyzyx.luckytool.hook.scopes.android.HookWindowManagerService
+import com.luckyzyx.luckytool.hook.scopes.android.GlobalExtremeRefreshRate
 import com.luckyzyx.luckytool.hook.scopes.android.LTPODynamicRefreshRate
 import com.luckyzyx.luckytool.hook.scopes.android.MediaVolumeLevel
 import com.luckyzyx.luckytool.hook.scopes.android.MultiAppConfig
@@ -125,6 +127,9 @@ object HookAndroid : YukiBaseHooker() {
         //LTPO动态刷新率
         loadHooker(LTPODynamicRefreshRate)
 
+        //全局高刷 / 强制锁定刷新率
+        loadHooker(GlobalExtremeRefreshRate)
+
         //启用音量键控制手电筒手势
         loadHooker(SystemEnableVolumeKeyControlFlashlight)
 
@@ -159,6 +164,11 @@ object HookAndroid : YukiBaseHooker() {
         if (SDK >= A13) loadHooker(ForceEnable32BitSupport)
 
         loadHooker(HookGMSRestrict)
+
+        //解除 CN / 区域 GMS 功能屏蔽
+        if (preferences(ModulePrefs).getBoolean("disable_gms_region_restriction", false)) {
+            loadHooker(GmsRegionRestriction)
+        }
 
         loadHooker(EnableKeepNotificationWhenAppStop)
 

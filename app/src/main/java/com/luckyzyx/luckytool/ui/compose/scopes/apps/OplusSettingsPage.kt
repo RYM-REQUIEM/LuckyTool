@@ -71,6 +71,11 @@ object OplusSettingsPage {
         }
         // 显示
         group(title = c.getString(R.string.settings_display)) {
+            switch(
+                key = "unlock_settings_144hz_refresh_rate",
+                title = c.getString(R.string.unlock_settings_144hz_refresh_rate),
+                summary = c.getString(R.string.unlock_settings_144hz_refresh_rate_summary),
+            )
             if (osCode >= 30) {
                 switch(
                     key = "enable_extra_brightness",

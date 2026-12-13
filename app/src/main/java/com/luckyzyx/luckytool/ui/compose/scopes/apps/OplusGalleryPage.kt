@@ -20,9 +20,11 @@ object OplusGalleryPage {
         pageKey = "oplus_gallery",
         prefsName = ModulePrefs,
         packName = "com.coloros.gallery3d",
-        scopes = arrayOf("com.coloros.gallery3d", "com.oplus.aiunit"),
+        scopes = arrayOf("com.coloros.gallery3d", "com.oneplus.gallery", "com.oplus.aiunit"),
         restartEnabled = true,
-        isVisible = { getOSVersionCode >= 27 && checkPackName("com.coloros.gallery3d") },
+        isVisible = {
+            getOSVersionCode >= 27 && (checkPackName("com.coloros.gallery3d") || checkPackName("com.oneplus.gallery"))
+        },
     ) {
         val c = requireNotNull(context) { "PageScreen 未注入 Context" }
         if (getOSVersionCode < 27) return@PageSpec

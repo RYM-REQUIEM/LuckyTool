@@ -29,6 +29,14 @@ object AndroidRelatedPage {
             title = c.getString(R.string.remove_gms_usage_restrictions),
             summary = arraySummaryLine(c.getString(R.string.need_restart_system)),
         )
+        switch(
+            key = "disable_gms_region_restriction",
+            title = c.getString(R.string.disable_gms_region_restriction),
+            summary = arraySummaryLine(
+                c.getString(R.string.disable_gms_region_restriction_summary),
+                c.getString(R.string.need_restart_system),
+            ),
+        )
         if (state.getBoolean("remove_gms_usage_restrictions", false)) {
             editText(
                 key = "custom_remote_provisioning_hostname",
@@ -105,6 +113,24 @@ object AndroidRelatedPage {
                     ),
                 )
             }
+            switch(
+                key = "enable_global_extreme_refresh_rate",
+                title = c.getString(R.string.enable_global_extreme_refresh_rate),
+                summary = arraySummaryLine(
+                    c.getString(R.string.enable_global_extreme_refresh_rate_summary),
+                    c.getString(R.string.need_restart_system),
+                ),
+            )
+            slider(
+                key = "force_fixed_refresh_rate_hz",
+                title = c.getString(R.string.force_fixed_refresh_rate_hz),
+                valueRange = 0..144,
+                default = 0,
+                summary = arraySummaryLine(
+                    c.getString(R.string.force_fixed_refresh_rate_hz_summary),
+                    c.getString(R.string.need_restart_system),
+                ),
+            )
         }
     }
 }

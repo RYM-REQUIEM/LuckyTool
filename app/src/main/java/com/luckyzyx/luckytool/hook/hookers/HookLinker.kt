@@ -2,6 +2,7 @@ package com.luckyzyx.luckytool.hook.hookers
 
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.hook.globals.HookGlobalFeatureConfig
+import com.luckyzyx.luckytool.hook.scopes.linker.BypassSameAccountUnlockCheck
 
 /**
  * 跨端互联：iPhone 互通支持由 `HookGlobalFeatureConfig` 里的特性位打开，
@@ -10,5 +11,6 @@ import com.luckyzyx.luckytool.hook.globals.HookGlobalFeatureConfig
 object HookLinker : YukiBaseHooker() {
     override fun onHook() {
         loadHooker(HookGlobalFeatureConfig)
+        loadHooker(BypassSameAccountUnlockCheck)
     }
 }

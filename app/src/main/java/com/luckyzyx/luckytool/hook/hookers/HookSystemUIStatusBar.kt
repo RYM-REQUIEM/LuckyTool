@@ -3,6 +3,7 @@ package com.luckyzyx.luckytool.hook.hookers
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.hook.scopes.systemui.CustomMusicFluidCloudWhitelist
 import com.luckyzyx.luckytool.hook.scopes.systemui.DisableMediaMusicFluidCloudBlacklist
+import com.luckyzyx.luckytool.hook.scopes.systemui.FluidCloudEnhancements
 import com.luckyzyx.luckytool.hook.scopes.systemui.NotificationIconPack
 import com.luckyzyx.luckytool.hook.scopes.systemui.ShowMediaCardInNotificationPanel
 import com.luckyzyx.luckytool.hook.scopes.systemui.StatusBarIconOrder
@@ -76,6 +77,8 @@ class HookSystemUIStatusBar(val dexKitBridge: DexKitBridge) : YukiBaseHooker() {
             if (preferences(ModulePrefs).getBoolean("show_media_card_in_notification_panel", false)) {
                 if (osCode >= 40) loadHooker(ShowMediaCardInNotificationPanel)
             }
+            //流体云扩展（最近任务保留胶囊 / 原生实时更新 / 电池充电流体云）
+            loadHooker(FluidCloudEnhancements)
         }
 
 

@@ -1687,4 +1687,48 @@
     <string name="metis_rule_browser_card_summary">Redirect cards that point to another browser with a valid http(s) link. Experimental: cards that need their own app to handle the link may break</string>
     <string name="back_during_app_launch_goes_to_app">Back gesture during app opening stays in the app</string>
     <string name="back_during_app_launch_goes_to_app_summary">While an app is still opening, swiping back goes back a page in the app instead of returning to the home screen</string>
+
+    <!-- Ported enhancements (ONextBox & OShin) -->
+    <string name="disable_gms_region_restriction">Remove GMS region restriction</string>
+    <string name="disable_gms_region_restriction_summary">Hide cn.google.services and services_updater features from PackageManager / SystemConfig</string>
+    <string name="enable_global_extreme_refresh_rate">Global extreme refresh rate (144 Hz)</string>
+    <string name="enable_global_extreme_refresh_rate_summary">Unlock peak/144 Hz refresh rate globally across apps (works with custom 144 Hz DTBO)</string>
+    <string name="force_fixed_refresh_rate_hz">Force fixed peak refresh rate (Hz)</string>
+    <string name="force_fixed_refresh_rate_hz_summary">0 = off; set 120 or 144 to lock minimum/peak refresh rate floor</string>
+    <string name="unlock_settings_144hz_refresh_rate">Unlock 144 Hz option in Display Settings</string>
+    <string name="unlock_settings_144hz_refresh_rate_summary">Expose 144 Hz refresh rate picker in ColorOS Settings without Realme device check</string>
+    <string name="bypass_same_account_unlock_check">Bypass same-account unlock check</string>
+    <string name="bypass_same_account_unlock_check_summary">Allow cross-device interconnect / remote unlock without matching HeyTap account</string>
+    <string name="show_real_battery">Show real battery percentage</string>
+    <string name="show_real_battery_summary">Read raw chip SOC from /sys/class/oplus_chg/battery/chip_soc</string>
+    <string name="battery_bar_category">Status Bar Battery Bar</string>
+    <string name="battery_bar_enabled">Enable battery bar</string>
+    <string name="battery_bar_height_dp">Battery bar thickness (dp)</string>
+    <string name="battery_bar_position">Battery bar position</string>
+    <string name="battery_bar_pos_top">Top</string>
+    <string name="battery_bar_pos_bottom">Bottom</string>
+    <string name="c16_stacked_signal_icon">ColorOS 16 stacked dual-SIM signal</string>
+    <string name="c16_stacked_signal_icon_summary">Restore compact ColorOS 16 dual-SIM stacked signal bars on ColorOS 17</string>
+    <string name="hardware_indicator_category">Hardware Status Indicator</string>
+    <string name="hardware_indicator_enabled">Enable status bar hardware indicator</string>
+    <string name="hardware_indicator_show_temp">Show CPU/battery temperature</string>
+    <string name="hardware_indicator_show_ram">Show free RAM</string>
+    <string name="soft_light_glass_category">SoftLight Glass &amp; Media Art</string>
+    <string name="soft_light_glass_enabled">Enable SoftLight Glass blur enhancement</string>
+    <string name="soft_light_coui_pass">COUI material blur pass</string>
+    <string name="soft_light_native_pass">Native OplusRenderEffect blur pass</string>
+    <string name="soft_light_liquid_glass">Liquid glass style</string>
+    <string name="soft_light_glass_strength">Glass blur strength (%)</string>
+    <string name="big_media_art_enabled">Control Center big media album art</string>
+    <string name="big_media_art_dim">Album art dim opacity (%)</string>
+    <string name="fluid_cloud_recents_keep_capsule">Keep Fluid Cloud capsule in Recents</string>
+    <string name="native_live_update_enabled">Enable native Live Update capsules</string>
+    <string name="fluid_cloud_battery_mode">Fluid Cloud charging capsule mode</string>
+    <string name="fluid_cloud_battery_off">Default</string>
+    <string name="fluid_cloud_battery_always">Always show</string>
+    <string name="fluid_cloud_battery_detailed">Detailed wattage</string>
+    <string name="aosp_charging_animation">AOSP charging ripple animation</string>
+    <string name="aosp_charging_sound">Play AOSP charging sound</string>
+    <string name="aosp_volume_panel_enabled">AOSP native volume panel</string>
+    <string name="aosp_volume_panel_enabled_summary">Use native AOSP volume dialog and expanded volume panel (ColorOS 16/17, auto-fallback to stock)</string>
 </resources>

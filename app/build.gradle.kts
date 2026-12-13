@@ -90,6 +90,9 @@ android {
             useLegacyPackaging = false
         }
     }
+    sourceSets["main"].assets.directories.add(
+        layout.buildDirectory.dir("generated/c16StackedSignal/assets").get().asFile.absolutePath
+    )
 }
 
 @Suppress("UnstableApiUsage")
@@ -108,7 +111,23 @@ androidComponents {
     }
 }
 
+val c16Smali: Configuration = configurations.create("c16Smali")
+val c16Assets = layout.buildDirectory.dir("generated/c16StackedSignal/assets")
+val assembleC16StackedSignal = tasks.register<JavaExec>("assembleC16StackedSignal") {
+    classpath = c16Smali
+    mainClass.set("org.jf.smali.Main")
+    inputs.dir("src/c16StackedSignal")
+    outputs.file(c16Assets.map { it.file("c16-stacked-signal.dex") })
+    doFirst {
+        val output = c16Assets.get().file("c16-stacked-signal.dex").asFile
+        output.parentFile.mkdirs()
+        args = listOf("assemble", file("src/c16StackedSignal").absolutePath, "-o", output.absolutePath)
+    }
+}
+tasks.named("preBuild").configure { dependsOn(assembleC16StackedSignal) }
+
 dependencies {
+    c16Smali("org.smali:smali:2.5.2")
     compileOnly(projects.hiddenApiStub)
 
     @Suppress("AvoidDuplicateDependencies")

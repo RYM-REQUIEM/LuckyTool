@@ -72,6 +72,13 @@ object StatusBarIconPage {
                 title = c.getString(R.string.hide_nosim_noservice),
                 notify = true,
             )
+            if (osCode >= 40) {
+                switch(
+                    key = "c16_stacked_signal_icon",
+                    title = c.getString(R.string.c16_stacked_signal_icon),
+                    summary = c.getString(R.string.c16_stacked_signal_icon_summary),
+                )
+            }
         }
         // 蓝牙
         group(title = c.getString(R.string.StatusBarBluetoothIcon)) {
@@ -126,6 +133,24 @@ object StatusBarIconPage {
                         title = c.getString(R.string.status_bar_icon_vertical_center),
                     )
                 }
+            }
+        }
+        group(title = c.getString(R.string.hardware_indicator_category)) {
+            switch(
+                key = "hardware_indicator_enabled",
+                title = c.getString(R.string.hardware_indicator_enabled),
+            )
+            if (state.getBoolean("hardware_indicator_enabled")) {
+                switch(
+                    key = "hardware_indicator_show_temp",
+                    title = c.getString(R.string.hardware_indicator_show_temp),
+                    default = true,
+                )
+                switch(
+                    key = "hardware_indicator_show_ram",
+                    title = c.getString(R.string.hardware_indicator_show_ram),
+                    default = false,
+                )
             }
         }
     }

@@ -18,6 +18,7 @@ import com.luckyzyx.luckytool.hook.scopes.settings.DisableSettingOtgAutoOff
 import com.luckyzyx.luckytool.hook.scopes.settings.EnableCustomAppLanguage
 import com.luckyzyx.luckytool.hook.scopes.settings.EnableGoogleAutoFill
 import com.luckyzyx.luckytool.hook.scopes.settings.EnableStatusBarClockFormat
+import com.luckyzyx.luckytool.hook.scopes.settings.SettingsRefreshRateUnlock
 import com.luckyzyx.luckytool.hook.scopes.settings.EnableSwipeUpNavigationGesture
 import com.luckyzyx.luckytool.hook.scopes.settings.FixAppSpecificMediaVolumePage
 import com.luckyzyx.luckytool.hook.scopes.settings.FixDefaultAppJumpProblem
@@ -194,6 +195,9 @@ object HookSettings : YukiBaseHooker() {
         if (preferences(ModulePrefs).getBoolean("disable_accessibility_warning_dialog", false)) {
             if (osCode >= 40) loadHooker(DisableAccessibilityDialog)
         }
+
+        //解锁 144Hz / 极高刷新率设置项
+        loadHooker(SettingsRefreshRateUnlock)
 
         //电源键
 //        //Source PowerButtonPreferenceController

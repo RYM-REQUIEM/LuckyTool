@@ -150,6 +150,26 @@ object StatusBarRelatedPage {
                         )
                     },
                 )
+                switch(
+                    key = "fluid_cloud_recents_keep_capsule",
+                    title = c.getString(R.string.fluid_cloud_recents_keep_capsule),
+                )
+                switch(
+                    key = "native_live_update_enabled",
+                    title = c.getString(R.string.native_live_update_enabled),
+                )
+                list(
+                    key = "fluid_cloud_battery_mode",
+                    title = c.getString(R.string.fluid_cloud_battery_mode),
+                    entries = arrayOf(
+                        c.getString(R.string.fluid_cloud_battery_off),
+                        c.getString(R.string.fluid_cloud_battery_always),
+                        c.getString(R.string.fluid_cloud_battery_detailed),
+                    ),
+                    entryValues = arrayOf("0", "1", "2"),
+                    default = "0",
+                    summary = c.getString(R.string.current_mode) + ": %s",
+                )
             }
         }
     }

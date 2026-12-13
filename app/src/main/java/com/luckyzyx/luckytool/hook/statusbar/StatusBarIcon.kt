@@ -3,12 +3,14 @@ package com.luckyzyx.luckytool.hook.statusbar
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.hook.scopes.systemui.BluetoothIconRelated
 import com.luckyzyx.luckytool.hook.scopes.systemui.CustomFluidCloudIconBackgroundTransparency
+import com.luckyzyx.luckytool.hook.scopes.systemui.HardwareIndicator
 import com.luckyzyx.luckytool.hook.scopes.systemui.HideInActiveSignalLabelsGen2x2
 import com.luckyzyx.luckytool.hook.scopes.systemui.MobileDataIconRelated
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveGreenDotPrivacyPrompt
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveHighPerformanceModeIcon
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveStatusBarSecurePayment
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveSystemPromptIcon
+import com.luckyzyx.luckytool.hook.scopes.systemui.StackedSignalIcon
 import com.luckyzyx.luckytool.hook.scopes.systemui.StatusBarIconVerticalCenter
 import com.luckyzyx.luckytool.hook.scopes.systemui.WiFiDataIconRelated
 import com.luckyzyx.luckytool.utils.A13
@@ -51,6 +53,10 @@ object StatusBarIcon : YukiBaseHooker() {
         if (preferences(ModulePrefs).getBoolean("hide_inactive_signal_labels_gen2x2", false)) {
             loadHooker(HideInActiveSignalLabelsGen2x2)
         }
+        //ColorOS 16 双卡堆叠信号样式 (ONextBox)
+        if (osCode >= 40) loadHooker(StackedSignalIcon)
+        //状态栏硬件状态指示器 (OShin)
+        loadHooker(HardwareIndicator)
         //自定义流体云图标背景透明度
         if (osCode in 30..33) loadHooker(CustomFluidCloudIconBackgroundTransparency)
 

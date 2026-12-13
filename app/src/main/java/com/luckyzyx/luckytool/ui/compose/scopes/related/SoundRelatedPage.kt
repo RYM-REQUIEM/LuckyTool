@@ -146,6 +146,11 @@ object SoundRelatedPage {
                 title = c.getString(R.string.disable_audio_focus),
                 summary = c.getString(R.string.need_restart_system),
             )
+            switch(
+                key = "aosp_volume_panel_enabled",
+                title = c.getString(R.string.aosp_volume_panel_enabled),
+                summary = c.getString(R.string.aosp_volume_panel_enabled_summary),
+            )
         }
     }
 }

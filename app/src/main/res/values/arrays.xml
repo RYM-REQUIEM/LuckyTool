@@ -10,6 +10,7 @@
         <item>com.oneplus.camera</item>
         <item>com.oplus.camera</item>
         <item>com.coloros.gallery3d</item>
+        <item>com.oneplus.gallery</item>
         <item>com.oplus.safecenter</item>
         <item>com.coloros.safecenter</item>
         <item>com.coloros.alarmclock</item>
@@ -35,6 +36,7 @@
         <item>com.oplus.riderMode</item>
         <item>com.android.permissioncontroller</item>
         <item>com.coloros.directui</item>
+        <item>com.coloros.colordirectservice</item>
         <item>com.heytap.quicksearchbox</item>
         <item>com.heytap.market</item>
         <item>com.coloros.weather2</item>
@@ -60,6 +62,7 @@
         <item>com.android.nfc</item>
         <item>com.coloros.oshare</item>
         <item>com.oplus.linker</item>
+        <item>com.oplus.padconnect</item>
         <item>com.android.bluetooth</item>
         <item>com.android.contacts</item>
         <item>com.oplus.securitypermission</item>

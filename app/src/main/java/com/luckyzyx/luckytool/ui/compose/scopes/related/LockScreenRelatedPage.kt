@@ -154,6 +154,17 @@ object LockScreenRelatedPage {
                 title = c.getString(R.string.lock_screen_charging_use_user_typeface),
                 notify = true,
             )
+            switch(
+                key = "aosp_charging_animation",
+                title = c.getString(R.string.aosp_charging_animation),
+            )
+            if (state.getBoolean("aosp_charging_animation")) {
+                switch(
+                    key = "aosp_charging_sound",
+                    title = c.getString(R.string.aosp_charging_sound),
+                    default = true,
+                )
+            }
             if (osCode in 27..29) {
                 list(
                     key = "set_full_screen_charging_animation_mode",

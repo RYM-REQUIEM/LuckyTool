@@ -314,5 +314,45 @@ object StatusBarControlCenterPage {
                 )
             }
         }
+        group(title = c.getString(R.string.soft_light_glass_category)) {
+            switch(
+                key = "soft_light_glass_enabled",
+                title = c.getString(R.string.soft_light_glass_enabled),
+            )
+            if (state.getBoolean("soft_light_glass_enabled")) {
+                switch(
+                    key = "soft_light_coui_pass",
+                    title = c.getString(R.string.soft_light_coui_pass),
+                    default = true,
+                )
+                switch(
+                    key = "soft_light_native_pass",
+                    title = c.getString(R.string.soft_light_native_pass),
+                    default = true,
+                )
+                switch(
+                    key = "soft_light_liquid_glass",
+                    title = c.getString(R.string.soft_light_liquid_glass),
+                )
+                slider(
+                    key = "soft_light_glass_strength",
+                    title = c.getString(R.string.soft_light_glass_strength),
+                    valueRange = 50..200,
+                    default = 100,
+                )
+            }
+            switch(
+                key = "big_media_art_enabled",
+                title = c.getString(R.string.big_media_art_enabled),
+            )
+            if (state.getBoolean("big_media_art_enabled")) {
+                slider(
+                    key = "big_media_art_dim",
+                    title = c.getString(R.string.big_media_art_dim),
+                    valueRange = 10..85,
+                    default = 45,
+                )
+            }
+        }
     }
 }

@@ -1,6 +1,7 @@
 package com.luckyzyx.luckytool.hook.hookers
 
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.luckyzyx.luckytool.hook.scopes.systemui.AospCharging
 import com.luckyzyx.luckytool.hook.scopes.systemui.AutoWakeUpFaceUnlockNotification
 import com.luckyzyx.luckytool.hook.scopes.systemui.ForceEnableScreenOffMusicSupport
 import com.luckyzyx.luckytool.hook.scopes.systemui.HideLockScreenStatusBarDisplay
@@ -34,6 +35,9 @@ object HookSystemUILockScreen : YukiBaseHooker() {
 
         //锁屏充电组件
         loadHooker(LockScreenChargingComponent)
+
+        //AOSP 原生充电动画与音效 (ONextBox)
+        loadHooker(AospCharging)
 
         //锁屏底部按钮
         loadHooker(LockScreenBottomButton)

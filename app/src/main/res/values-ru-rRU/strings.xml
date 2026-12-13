@@ -1058,4 +1058,48 @@
     <string name="custom_notification_side_spacing_vertical">自定义通知两侧间距(竖屏)</string>
     <string name="select_color">Выбрать цвет</string>
     <string name="current_color">Текущий цвет: %1$s</string>
+
+    <!-- Портированные функции (ONextBox & OShin) -->
+    <string name="disable_gms_region_restriction">Снять региональные ограничения GMS</string>
+    <string name="disable_gms_region_restriction_summary">Скрывает флаги cn.google.services и services_updater в PackageManager / SystemConfig</string>
+    <string name="enable_global_extreme_refresh_rate">Глобальная повышенная герцовка (144 Гц)</string>
+    <string name="enable_global_extreme_refresh_rate_summary">Разблокирует 144 Гц во всех приложениях (в том числе с кастомным DTBO 144 Гц)</string>
+    <string name="force_fixed_refresh_rate_hz">Принудительная фиксация частоты (Гц)</string>
+    <string name="force_fixed_refresh_rate_hz_summary">0 = выкл.; укажите 120 или 144 для фиксации минимальной/пиковой частоты</string>
+    <string name="unlock_settings_144hz_refresh_rate">Открыть 144 Гц в настройках экрана</string>
+    <string name="unlock_settings_144hz_refresh_rate_summary">Показывает переключатель 144 Гц в настройках ColorOS без проверки Realme</string>
+    <string name="bypass_same_account_unlock_check">Обход проверки одного аккаунта при разблокировке</string>
+    <string name="bypass_same_account_unlock_check_summary">Разрешает связку/разблокировку между устройствами без совпадения аккаунта HeyTap</string>
+    <string name="show_real_battery">Показывать реальный заряд батареи</string>
+    <string name="show_real_battery_summary">Берёт реальный процент напрямую с чипа (/sys/class/oplus_chg/battery/chip_soc)</string>
+    <string name="battery_bar_category">Полоса заряда в статус-баре</string>
+    <string name="battery_bar_enabled">Включить полосу заряда</string>
+    <string name="battery_bar_height_dp">Толщина полосы (dp)</string>
+    <string name="battery_bar_position">Позиция полосы</string>
+    <string name="battery_bar_pos_top">Сверху</string>
+    <string name="battery_bar_pos_bottom">Снизу</string>
+    <string name="c16_stacked_signal_icon">Компактный двойной сигнал ColorOS 16</string>
+    <string name="c16_stacked_signal_icon_summary">Возвращает двухэтажную иконку сигнала двух SIM из ColorOS 16 на ColorOS 17</string>
+    <string name="hardware_indicator_category">Индикатор железа в статус-баре</string>
+    <string name="hardware_indicator_enabled">Включить индикатор состояния железа</string>
+    <string name="hardware_indicator_show_temp">Показывать температуру</string>
+    <string name="hardware_indicator_show_ram">Показывать свободную ОЗУ</string>
+    <string name="soft_light_glass_category">SoftLight Glass и обложки плеера</string>
+    <string name="soft_light_glass_enabled">Улучшенное стекло и размытие (SoftLight Glass)</string>
+    <string name="soft_light_coui_pass">Обработка COUI-размытия</string>
+    <string name="soft_light_native_pass">Обработка нативного OplusRenderEffect</string>
+    <string name="soft_light_liquid_glass">Стиль «жидкое стекло» (Liquid Glass)</string>
+    <string name="soft_light_glass_strength">Сила размытия (%)</string>
+    <string name="big_media_art_enabled">Большая обложка альбома в плеере шторки</string>
+    <string name="big_media_art_dim">Затемнение обложки (%)</string>
+    <string name="fluid_cloud_recents_keep_capsule">Не скрывать капсулу Fluid Cloud в недавних</string>
+    <string name="native_live_update_enabled">Включить нативные Live Update капсулы</string>
+    <string name="fluid_cloud_battery_mode">Капсула зарядки Fluid Cloud</string>
+    <string name="fluid_cloud_battery_off">По умолчанию</string>
+    <string name="fluid_cloud_battery_always">Всегда показывать</string>
+    <string name="fluid_cloud_battery_detailed">Подробная мощность</string>
+    <string name="aosp_charging_animation">Анимация зарядки AOSP</string>
+    <string name="aosp_charging_sound">Звук подключения зарядки AOSP</string>
+    <string name="aosp_volume_panel_enabled">Нативная панель громкости AOSP</string>
+    <string name="aosp_volume_panel_enabled_summary">Включает панель громкости AOSP и расширенное меню (ColorOS 16/17, автооткат на сток при сбое)</string>
 </resources>

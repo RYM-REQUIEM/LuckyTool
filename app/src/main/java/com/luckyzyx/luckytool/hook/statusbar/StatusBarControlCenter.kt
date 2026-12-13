@@ -1,6 +1,7 @@
 package com.luckyzyx.luckytool.hook.statusbar
 
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.luckyzyx.luckytool.hook.scopes.systemui.BigMediaArt
 import com.luckyzyx.luckytool.hook.scopes.systemui.CenterNotificationCenterHeaderDateTime
 import com.luckyzyx.luckytool.hook.scopes.systemui.ControlCenterBackgroundTransParency
 import com.luckyzyx.luckytool.hook.scopes.systemui.ControlCenterClockStyle
@@ -12,6 +13,7 @@ import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveControlCenterCarriers
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveControlCenterUserSwitcher
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveSeparateControlCenterButton
 import com.luckyzyx.luckytool.hook.scopes.systemui.RemoveStatusBarBottomNetworkWarn
+import com.luckyzyx.luckytool.hook.scopes.systemui.SoftLightGlass
 import com.luckyzyx.luckytool.utils.ModulePrefs
 import com.luckyzyx.luckytool.utils.getOSVersionCode
 
@@ -68,5 +70,9 @@ object StatusBarControlCenter : YukiBaseHooker() {
         if (preferences(ModulePrefs).getBoolean("remove_control_center_carriers", false)) {
             loadHooker(RemoveControlCenterCarriers)
         }
+        //柔光玻璃材质 / 原生模糊增强 (ONextBox SoftLightGlass)
+        loadHooker(SoftLightGlass)
+        //媒体卡片大封面背景 (OShin BigMediaArt)
+        loadHooker(BigMediaArt)
     }
 }

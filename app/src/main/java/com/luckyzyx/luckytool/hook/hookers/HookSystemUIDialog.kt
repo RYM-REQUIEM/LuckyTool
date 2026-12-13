@@ -1,6 +1,7 @@
 package com.luckyzyx.luckytool.hook.hookers
 
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.luckyzyx.luckytool.hook.scopes.systemui.AospVolumePanel
 import com.luckyzyx.luckytool.hook.scopes.systemui.DisableDuplicateFloatingWindow
 import com.luckyzyx.luckytool.hook.scopes.systemui.DisableHeadphoneHighVolumeWarning
 import com.luckyzyx.luckytool.hook.scopes.systemui.DisableVolumeBarThicknessEffect
@@ -21,6 +22,9 @@ object HookSystemUIDialog : YukiBaseHooker() {
 
         //音量对话框背景透明度
         loadHooker(VolumeDialogBackground)
+
+        //AOSP 原生音量面板 (ONextBox C16/C17)
+        loadHooker(AospVolumePanel)
 
         //启用音量条百分比显示
         if (preferences(ModulePrefs).getBoolean("enable_volume_bar_percent_display", false)) {

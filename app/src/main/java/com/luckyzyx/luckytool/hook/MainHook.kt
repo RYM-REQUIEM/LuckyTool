@@ -88,6 +88,7 @@ import java.io.File
         "com.oneplus.camera",
         "com.oplus.camera",
         "com.coloros.gallery3d",
+        "com.oneplus.gallery",
         "com.oplus.safecenter",
         "com.coloros.safecenter",
         "com.coloros.alarmclock",
@@ -113,6 +114,7 @@ import java.io.File
         "com.oplus.riderMode",
         "com.android.permissioncontroller",
         "com.coloros.directui",
+        "com.coloros.colordirectservice",
         "com.heytap.quicksearchbox",
         "com.heytap.market",
         "com.coloros.weather2",
@@ -139,6 +141,7 @@ import java.io.File
         "com.android.nfc",
         "com.coloros.oshare",
         "com.oplus.linker",
+        "com.oplus.padconnect",
         "com.android.bluetooth",
         "com.android.contacts",
         "com.oplus.securitypermission",
@@ -235,6 +238,7 @@ class MainHook : YukiHookXposedModule {
 
         //相册
         loadApp("com.coloros.gallery3d", HookGallery)
+        loadApp("com.oneplus.gallery", HookGallery)
 
         //护眼
         loadApp("com.oplus.eyeprotect", HookEyeProtect)
@@ -294,6 +298,7 @@ class MainHook : YukiHookXposedModule {
 
         //小布识屏
         loadApp("com.coloros.directui", HookDirectUI)
+        loadApp("com.coloros.colordirectservice", HookDirectUI)
 
         //全局搜索
         loadApp("com.heytap.quicksearchbox", HookQuickSearchBox)
@@ -345,6 +350,7 @@ class MainHook : YukiHookXposedModule {
 
         //跨端互联
         loadApp("com.oplus.linker", HookLinker)
+        loadApp("com.oplus.padconnect", HookLinker)
         loadApp("com.android.contacts", HookLinker)
         loadApp("com.android.bluetooth", HookLinker)
 

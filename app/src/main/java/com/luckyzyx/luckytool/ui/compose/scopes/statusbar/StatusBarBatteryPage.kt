@@ -29,6 +29,36 @@ object StatusBarBatteryPage {
             title = c.getString(R.string.remove_statusbar_battery_percent),
         )
         switch(
+            key = "show_real_battery",
+            title = c.getString(R.string.show_real_battery),
+            summary = c.getString(R.string.show_real_battery_summary),
+        )
+        group(title = c.getString(R.string.battery_bar_category)) {
+            switch(
+                key = "battery_bar_enabled",
+                title = c.getString(R.string.battery_bar_enabled),
+            )
+            if (state.getBoolean("battery_bar_enabled")) {
+                slider(
+                    key = "battery_bar_height_dp",
+                    title = c.getString(R.string.battery_bar_height_dp),
+                    valueRange = 1..10,
+                    default = 2,
+                )
+                list(
+                    key = "battery_bar_position",
+                    title = c.getString(R.string.battery_bar_position),
+                    entries = arrayOf(
+                        c.getString(R.string.battery_bar_pos_top),
+                        c.getString(R.string.battery_bar_pos_bottom),
+                    ),
+                    entryValues = arrayOf("top", "bottom"),
+                    default = "top",
+                    summary = c.getString(R.string.current_mode) + ": %s",
+                )
+            }
+        }
+        switch(
             key = "statusbar_power_user_typeface",
             title = c.getString(R.string.use_user_typeface),
         )
