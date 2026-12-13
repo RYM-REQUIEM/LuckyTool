@@ -10,20 +10,45 @@ import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
 import com.luckyzyx.luckytool.utils.ModulePrefs
+import org.json.JSONObject
 import org.luckypray.dexkit.DexKitBridge
 import java.io.ByteArrayInputStream
 import java.io.File
 
 /**
- * Native ColorOS 16/17 Custom Watermark Hook (works in BOTH Gallery & Camera):
- * 1) Hooks AssetManager.open(String) to dynamically serve the user's Custom Watermark Studio
- *    JSON for `watermark_master_styles/text_style_1.json` and/or `personalize_brand_1.json`.
- *    Because settings are read live on every open(), changes take effect without rebuilding.
- * 2) Hooks Gallery's drawable-to-Bitmap loader (`(Context, String, String) -> Bitmap`, e.g. nm6.c)
- *    discovered dynamically via DexKit so any `requiem_custom_wm_logo*` resource name decodes
- *    the user's custom transparent PNG/JPG directly from `/sdcard/Pictures/RequiemWatermark/custom_logo.png`.
+ * Native ColorOS 16/17 Custom Watermark Hook (works in BOTH OplusCamera & OppoGallery2):
+ * 1) Hooks MasterWatermarkJsonReader(Context, MasterWatermarkCustomParams, JSONObject) in BOTH
+ *    Camera and Gallery — intercepts the final JSON right before rendering even if Gallery cached
+ *    the old JSON on disk in `files/watermark_master/` or Camera received it via GalleryConnection.
+ * 2) Hooks MasterWatermarkElementProcessor.readImageFromProvider(Context, String, Params) in BOTH
+ *    Camera and Gallery so `bitmapSourceType = 1` decodes custom transparent PNG 1 (left) & PNG 2 (right)
+ *    directly from `/sdcard/Pictures/RequiemWatermark/`.
+ * 3) Also hooks AssetManager.open(String) and Gallery's drawable loader as a backup for fresh style loads.
  */
 class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHooker() {
+
+    private fun decodeCustomLogo(pathOrName: String): Bitmap? {
+        val logoPath = when {
+            pathOrName == CustomWatermarkConfig.LOGO_PATH ||
+                pathOrName.endsWith("/custom_logo.png") ||
+                pathOrName.startsWith(CustomWatermarkConfig.LOGO_RES_PREFIX) -> CustomWatermarkConfig.LOGO_PATH
+            pathOrName == CustomWatermarkConfig.LOGO_RIGHT_PATH ||
+                pathOrName.endsWith("/custom_logo_right.png") ||
+                pathOrName.startsWith(CustomWatermarkConfig.LOGO_RIGHT_RES_PREFIX) -> CustomWatermarkConfig.LOGO_RIGHT_PATH
+            else -> return null
+        }
+        val logoFile = File(logoPath)
+        if (!logoFile.isFile || !logoFile.canRead()) {
+            YLog.warn("RequiemCustomWM: custom logo file missing/unreadable: ${logoFile.absolutePath}")
+            return null
+        }
+        val opts = BitmapFactory.Options().apply {
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        return BitmapFactory.decodeFile(logoFile.absolutePath, opts)?.also { bmp ->
+            YLog.info("RequiemCustomWM: decoded custom logo ${bmp.width}x${bmp.height} from ${logoFile.name}")
+        }
+    }
 
     override fun onHook() {
         val prefs = preferences(ModulePrefs)
@@ -56,7 +81,48 @@ class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHoo
             }
         }
 
-        // 1. Intercept WatermarkMasterStyle JSON asset reads dynamically (both open(String) & open(String, int))
+        // 1. Hook MasterWatermarkJsonReader.<init>(Context, MasterWatermarkCustomParams, JSONObject) in BOTH Camera & Gallery
+        "com.oplus.ocs.ipu.watermark.masterwatermark.MasterWatermarkJsonReader".toClassOrNull()?.resolve()?.apply {
+            constructor {}.forEach { ctor ->
+                ctor.hook {
+                    before {
+                        val jsonIdx = args.indexOfFirst { it is JSONObject }
+                        if (jsonIdx < 0) return@before
+                        val origJson = args[jsonIdx] as? JSONObject ?: return@before
+                        val styleId = origJson.optString("styleId", "")
+                        if (styleId.isBlank()) return@before
+                        val live = CustomWatermarkConfig.load(preferences(ModulePrefs))
+                        if (!CustomWatermarkConfig.shouldInterceptStyleId(styleId, live)) return@before
+                        runCatching {
+                            val customJsonStr = CustomWatermarkConfig.buildJsonForStyleId(styleId, live)
+                            args[jsonIdx] = JSONObject(customJsonStr)
+                            YLog.info("RequiemCustomWM: replaced MasterWatermarkJsonReader JSON for styleId=$styleId in $packageName (layout=${live.layoutMode}, pos=${live.position})")
+                        }.onFailure {
+                            YLog.warn("RequiemCustomWM: MasterWatermarkJsonReader JSON build failed -> $it")
+                        }
+                    }
+                }
+            }
+            YLog.info("RequiemCustomWM: hooked MasterWatermarkJsonReader.<init> in $packageName")
+        }
+
+        // 2. Hook MasterWatermarkElementProcessor.readImageFromProvider in BOTH Camera & Gallery
+        "com.oplus.ocs.ipu.watermark.masterwatermark.MasterWatermarkElementProcessor".toClassOrNull()?.resolve()?.apply {
+            method { name = "readImageFromProvider" }.forEach { m ->
+                m.hook {
+                    before {
+                        val pathArg = args.getOrNull(1) as? String ?: return@before
+                        val bmp = decodeCustomLogo(pathArg)
+                        if (bmp != null) {
+                            result = bmp
+                        }
+                    }
+                }
+            }
+            YLog.info("RequiemCustomWM: hooked MasterWatermarkElementProcessor.readImageFromProvider in $packageName")
+        }
+
+        // 3. Intercept WatermarkMasterStyle JSON asset reads dynamically (both open(String) & open(String, int))
         AssetManager::class.java.resolve().method {
             name = "open"
         }.forEach { m ->
@@ -69,7 +135,7 @@ class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHoo
                     runCatching {
                         val json = CustomWatermarkConfig.buildJsonForAsset(assetName, live)
                         result = ByteArrayInputStream(json.toByteArray(Charsets.UTF_8))
-                        YLog.info("RequiemCustomWM: served custom JSON for $assetName (pos=${live.position}, layout=${live.layoutMode})")
+                        YLog.info("RequiemCustomWM: served custom asset JSON for $assetName (pos=${live.position}, layout=${live.layoutMode})")
                     }.onFailure {
                         YLog.warn("RequiemCustomWM: JSON build failed for $assetName -> $it")
                     }
@@ -77,7 +143,7 @@ class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHoo
             }
         }
 
-        // 2. Intercept Gallery's bitmap resource loader for custom PNG/JPG logo
+        // 4. Backup: Intercept Gallery's drawable-to-Bitmap resource loader for bitmapSourceType=0
         if (dexKitBridge != null && (packageName.contains("gallery"))) {
             hookGalleryCustomLogoLoader(dexKitBridge)
         }
@@ -105,23 +171,9 @@ class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHoo
                 methodData.getMethodInstance(cl).hook {
                     before {
                         val resName = args.getOrNull(1) as? String ?: return@before
-                        val logoPath = when {
-                            resName.startsWith(CustomWatermarkConfig.LOGO_RES_PREFIX) -> CustomWatermarkConfig.LOGO_PATH
-                            resName.startsWith(CustomWatermarkConfig.LOGO_RIGHT_RES_PREFIX) -> CustomWatermarkConfig.LOGO_RIGHT_PATH
-                            else -> return@before
-                        }
-                        val logoFile = File(logoPath)
-                        if (!logoFile.isFile || !logoFile.canRead()) {
-                            YLog.warn("RequiemCustomWM: custom logo file missing/unreadable: ${logoFile.absolutePath}")
-                            return@before
-                        }
-                        val opts = BitmapFactory.Options().apply {
-                            inPreferredConfig = Bitmap.Config.ARGB_8888
-                        }
-                        val bmp = BitmapFactory.decodeFile(logoFile.absolutePath, opts)
+                        val bmp = decodeCustomLogo(resName)
                         if (bmp != null) {
                             result = bmp
-                            YLog.info("RequiemCustomWM: loaded custom logo ${bmp.width}x${bmp.height} for $resName")
                         }
                     }
                 }

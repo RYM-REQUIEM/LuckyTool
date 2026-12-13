@@ -123,18 +123,34 @@ object CustomWatermarkConfig {
 
     fun shouldInterceptAsset(assetName: String, s: CustomWatermarkSettings): Boolean {
         if (!s.enabled) return false
-        val isOverlay = assetName == OVERLAY_STYLE_ASSET || assetName == HASSEL_OVERLAY_STYLE_ASSET
-        val isFrame = assetName == FRAME_STYLE_ASSET || assetName == HASSEL_FRAME_STYLE_ASSET
+        if (!assetName.startsWith("watermark_master_styles/") || !assetName.endsWith(".json")) return false
+        val styleId = assetName.substringAfterLast('/').removeSuffix(".json")
+        return shouldInterceptStyleId(styleId, s)
+    }
+
+    fun shouldInterceptStyleId(styleId: String, s: CustomWatermarkSettings): Boolean {
+        if (!s.enabled || styleId.isBlank()) return false
         return when (s.slotMode) {
-            "overlay" -> isOverlay
-            "frame" -> isFrame
-            else -> isOverlay || isFrame
+            "overlay", "frame", "both" -> true
+            else -> true
         }
     }
 
+    private fun isOverlayStyleId(styleId: String): Boolean =
+        styleId.contains("text_style", ignoreCase = true)
+
     fun buildJsonForAsset(assetName: String, s: CustomWatermarkSettings): String {
         val styleId = assetName.substringAfterLast('/').removeSuffix(".json")
-        return if (assetName == FRAME_STYLE_ASSET || assetName == HASSEL_FRAME_STYLE_ASSET) {
+        return buildJsonForStyleId(styleId, s)
+    }
+
+    fun buildJsonForStyleId(styleId: String, s: CustomWatermarkSettings): String {
+        val useFrame = when (s.slotMode) {
+            "overlay" -> false
+            "frame" -> true
+            else -> !isOverlayStyleId(styleId)
+        }
+        return if (useFrame) {
             buildFrameStyleJson(s, styleId)
         } else {
             buildOverlayStyleJson(s, styleId)
@@ -181,7 +197,7 @@ object CustomWatermarkConfig {
         if (!isVertical && (isRightPos || isCenterPos)) {
             elements.put(
                 JSONObject().apply {
-                    put("id", 20)
+                    put("id", 120)
                     put("visible", true)
                     put("editable", false)
                     put("content", JSONObject().put("type", "space"))
@@ -192,13 +208,13 @@ object CustomWatermarkConfig {
 
         val imgElem = if (hasImage) {
             JSONObject().apply {
-                put("id", 1)
+                put("id", 101)
                 put("visible", true)
-                put("editable", true)
+                put("editable", false)
                 put("content", JSONObject().apply {
                     put("type", "image")
-                    put("bitmapSourceType", 0)
-                    put("bitmap", logoName)
+                    put("bitmapSourceType", 1)
+                    put("bitmap", LOGO_PATH)
                     put("bitmapResName", logoName)
                     put("width", s.imageWidth)
                     put("height", s.imageHeight)
@@ -216,13 +232,13 @@ object CustomWatermarkConfig {
 
         val rightImgElem = if (hasRightImage && (bothSides || imgRight) && !isVertical && !imgOnly) {
             JSONObject().apply {
-                put("id", 10)
+                put("id", 110)
                 put("visible", true)
-                put("editable", true)
+                put("editable", false)
                 put("content", JSONObject().apply {
                     put("type", "image")
-                    put("bitmapSourceType", 0)
-                    put("bitmap", logoRightName)
+                    put("bitmapSourceType", 1)
+                    put("bitmap", LOGO_RIGHT_PATH)
                     put("bitmapResName", logoRightName)
                     put("width", s.imageRightWidth)
                     put("height", s.imageRightHeight)
@@ -238,7 +254,7 @@ object CustomWatermarkConfig {
 
         val textGroupElem = if (!imgOnly && textLines.length() > 0) {
             JSONObject().apply {
-                put("id", 2)
+                put("id", 102)
                 put("visible", true)
                 put("editable", false)
                 put("content", JSONObject().apply {
@@ -272,7 +288,7 @@ object CustomWatermarkConfig {
         if (!isVertical && isCenterPos) {
             elements.put(
                 JSONObject().apply {
-                    put("id", 21)
+                    put("id", 121)
                     put("visible", true)
                     put("editable", false)
                     put("content", JSONObject().put("type", "space"))
@@ -348,13 +364,13 @@ object CustomWatermarkConfig {
             val ratio = if (s.imageHeight > 0) clampedH.toFloat() / s.imageHeight.toFloat() else 1f
             val clampedW = (s.imageWidth * ratio).toInt().coerceIn(16, 160)
             JSONObject().apply {
-                put("id", 1)
+                put("id", 101)
                 put("visible", true)
-                put("editable", true)
+                put("editable", false)
                 put("content", JSONObject().apply {
                     put("type", "image")
-                    put("bitmapSourceType", 0)
-                    put("bitmap", logoName)
+                    put("bitmapSourceType", 1)
+                    put("bitmap", LOGO_PATH)
                     put("bitmapResName", logoName)
                     put("width", clampedW)
                     put("height", clampedH)
@@ -375,13 +391,13 @@ object CustomWatermarkConfig {
             val ratio = if (s.imageRightHeight > 0) clampedH.toFloat() / s.imageRightHeight.toFloat() else 1f
             val clampedW = (s.imageRightWidth * ratio).toInt().coerceIn(16, 160)
             JSONObject().apply {
-                put("id", 10)
+                put("id", 110)
                 put("visible", true)
-                put("editable", true)
+                put("editable", false)
                 put("content", JSONObject().apply {
                     put("type", "image")
-                    put("bitmapSourceType", 0)
-                    put("bitmap", logoRightName)
+                    put("bitmapSourceType", 1)
+                    put("bitmap", LOGO_RIGHT_PATH)
                     put("bitmapResName", logoRightName)
                     put("width", clampedW)
                     put("height", clampedH)
@@ -398,7 +414,7 @@ object CustomWatermarkConfig {
 
         val textGroupElem = if (!imgOnly && textLines.length() > 0) {
             JSONObject().apply {
-                put("id", 2)
+                put("id", 102)
                 put("visible", true)
                 put("editable", false)
                 put("content", JSONObject().apply {
@@ -419,12 +435,12 @@ object CustomWatermarkConfig {
             bothSides -> {
                 imgElem?.let { elements.put(it) }
                 elements.put(JSONObject().apply {
-                    put("id", 20); put("visible", true); put("editable", false)
+                    put("id", 120); put("visible", true); put("editable", false)
                     put("content", JSONObject().put("type", "space")); put("layoutWeight", 1)
                 })
                 textGroupElem?.let { elements.put(it) }
                 elements.put(JSONObject().apply {
-                    put("id", 21); put("visible", true); put("editable", false)
+                    put("id", 121); put("visible", true); put("editable", false)
                     put("content", JSONObject().put("type", "space")); put("layoutWeight", 1)
                 })
                 rightImgElem?.let { elements.put(it) }
@@ -433,7 +449,7 @@ object CustomWatermarkConfig {
                 textGroupElem?.let { elements.put(it) }
                 elements.put(
                     JSONObject().apply {
-                        put("id", 20)
+                        put("id", 120)
                         put("visible", true)
                         put("editable", false)
                         put("content", JSONObject().put("type", "space"))
@@ -496,11 +512,11 @@ object CustomWatermarkConfig {
             else -> "leftTop"
         }
 
-        // Line 1: Custom Title (textSource=6 literal) or Device Model (textSource=0)
+        // Line 1: Custom Title (textSource=-1 literal content/displayContent) or Device Model (textSource=0)
         arr.put(
             makeTextElement(
-                id = 3,
-                textSource = if (s.titleText.isNotBlank()) 6 else 0,
+                id = 103,
+                textSource = if (s.titleText.isNotBlank()) -1 else 0,
                 literalContent = s.titleText.takeIf { it.isNotBlank() },
                 textSize = s.textSize.toDouble(),
                 fontWeight = 700,
@@ -514,12 +530,12 @@ object CustomWatermarkConfig {
 
         val subSize = (s.textSize * 0.78).coerceAtLeast(6.5)
 
-        // Line 2 (optional): Custom Subtitle
+        // Line 2 (optional): Custom Subtitle (textSource=-1 literal)
         if (s.subtitleText.isNotBlank()) {
             arr.put(
                 makeTextElement(
-                    id = 4,
-                    textSource = 6,
+                    id = 104,
+                    textSource = -1,
                     literalContent = s.subtitleText,
                     textSize = subSize,
                     fontWeight = 500,
@@ -536,7 +552,7 @@ object CustomWatermarkConfig {
         if (s.showExif) {
             arr.put(
                 makeTextElement(
-                    id = 5,
+                    id = 105,
                     textSource = 1,
                     literalContent = null,
                     textSize = subSize,
@@ -554,7 +570,7 @@ object CustomWatermarkConfig {
         if (s.showDate) {
             arr.put(
                 makeTextElement(
-                    id = 6,
+                    id = 106,
                     textSource = 2,
                     literalContent = null,
                     textSize = subSize,
@@ -588,6 +604,7 @@ object CustomWatermarkConfig {
             put("textSource", textSource)
             if (literalContent != null) {
                 put("content", literalContent)
+                put("displayContent", literalContent)
             }
         }
         val paint = JSONObject().apply {

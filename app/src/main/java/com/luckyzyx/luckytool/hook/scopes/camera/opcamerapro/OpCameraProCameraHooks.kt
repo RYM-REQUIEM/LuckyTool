@@ -39,6 +39,7 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
 
         hookLiveVendorTagGetters(tagMap)
         hookCameraConfigJson(osCode)
+        hookP010PreviewGuard(settings)
         hookFilterGroup(settings, osCode)
         hookProtobufFeature(settings)
         hookVideo120Fps(settings)
@@ -166,12 +167,52 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
         }
     }
 
+    /**
+     * Prevents CamX HAL stream configuration error (-38 Function not implemented) when
+     * Preview HDR is enabled on modes whose HAL pipelines do not support 10-bit YCBCR_P010 (format=54),
+     * such as High-Pixel (50MP), Portrait, XPAN, and Front Camera.
+     */
+    private fun hookP010PreviewGuard(settings: OpCamVendorSettings) {
+        if (!settings.enablePreviewHdr && !settings.enableForceHdrButton) return
+        val hookedP010 = java.util.concurrent.atomic.AtomicBoolean(false)
+        fun attachToLoader(cl: ClassLoader?) {
+            if (cl == null || !hookedP010.compareAndSet(false, true)) return
+            runCatching {
+                val baseModeCls = cl.loadClass("com.oplus.ocs.camera.producer.mode.BaseMode")
+                baseModeCls.resolve().firstMethodOrNull {
+                    name = "isPreviewP010"
+                    parameters(String::class)
+                }?.hook {
+                    before {
+                        result = false
+                    }
+                }
+                YLog.info("RequiemOpCamPro: hooked BaseMode.isPreviewP010 -> safe 8-bit HDR preview")
+            }.onFailure {
+                hookedP010.set(false)
+            }
+        }
+        // Try appClassLoader first
+        attachToLoader(appClassLoader)
+        // Also catch child PathClassLoader created for /product/framework/com.oplus.camera.unit.sdk.jar
+        if (!hookedP010.get()) {
+            dalvik.system.PathClassLoader::class.java.resolve().constructor {}.forEach { ctor ->
+                ctor.hook {
+                    after {
+                        val dexPath = args.firstOrNull() as? String ?: return@after
+                        if (dexPath.contains("camera.unit.sdk")) {
+                            attachToLoader(instance as? ClassLoader)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private fun hookProtobufFeature(settings: OpCamVendorSettings) {
         val needsProto = settings.enableStyleEffect ||
             settings.enableMasterModeLivePhoto ||
-            settings.enablePortraitRearFlash ||
-            settings.enableForceHdrButton ||
-            settings.enableForceDolbyButton
+            settings.enablePortraitRearFlash
         if (!needsProto) return
         val tableCls = "com.oplus.ocs.camera.configure.ProtobufFeatureConfig\$FeatureTable".toClassOrNull() ?: return
         val featureCls = "com.oplus.ocs.camera.configure.ProtobufFeatureConfig\$Feature".toClassOrNull() ?: return
@@ -210,41 +251,6 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
                             listOf(
                                 ProtoFeatureSpec("com.oplus.preview.flash.mode", "com.oplus.preview.flash.mode", "", "", "main_menu,other_app,video_other_app,quick_launch,watch,gimbal", "int"),
                                 ProtoFeatureSpec("com.oplus.preview.flash.mode", "pref_camera_flashmode_key", "[on,off,torch,auto]", "off", "main_menu,other_app,video_other_app,quick_launch,watch,gimbal", "string"),
-                            )
-                        )
-                    }
-                    if (settings.enableForceHdrButton) {
-                        val hdrSpec = listOf(
-                            ProtoFeatureSpec(
-                                "com.oplus.camera.feature.hdr",
-                                "pref_camera_hdr_mode_key",
-                                "[off,auto,on]",
-                                "auto",
-                                "main_menu,other_app,video_other_app,quick_launch,watch,gimbal",
-                                "string"
-                            )
-                        )
-                        for (mode in listOf("common", "portrait_mode", "night", "professional_mode")) {
-                            applyProtoMod(
-                                builder, strPool, featureCls, mode,
-                                listOf("rear_sat", "rear_main", "rear_wide", "rear_tele", "front_main"),
-                                hdrSpec
-                            )
-                        }
-                    }
-                    if (settings.enableForceDolbyButton) {
-                        applyProtoMod(
-                            builder, strPool, featureCls, "commonVideo",
-                            listOf("rear_sat", "rear_main", "rear_wide", "rear_tele", "front_main"),
-                            listOf(
-                                ProtoFeatureSpec(
-                                    "com.oplus.configure.video.dolby",
-                                    "com.oplus.configure.video.dolby",
-                                    "[off,on]",
-                                    "off",
-                                    "main_menu,other_app,video_other_app,quick_launch,watch,gimbal",
-                                    "string"
-                                )
                             )
                         )
                     }
@@ -288,7 +294,7 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
     }
 
     private fun hookPreviewHdr(settings: OpCamVendorSettings, bridge: DexKitBridge) {
-        if (!settings.enablePreviewHdr) return
+        if (!settings.enablePreviewHdr && !settings.enableForceHdrButton) return
         runCatching {
             val clsData = bridge.findClass {
                 matcher { methods { add { usingStrings("DATASPACE_DISPLAY_P3_HLG") } } }
@@ -387,7 +393,7 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
                 val dIdx = strPool.indexOf(spec.defaultVal)
                 val eIdx = strPool.indexOf(spec.entryType)
                 val vIdx = strPool.indexOf(spec.valueType)
-                if (nIdx < 0 || kIdx < 0 || eIdx < 0 || vIdx < 0) continue
+                if (nIdx < 0 || kIdx < 0 || rIdx < 0 || dIdx < 0 || eIdx < 0 || vIdx < 0) continue
                 val fb = featureCls.getMethod("newBuilder").invoke(null) ?: continue
                 fb.javaClass.getMethod("setFeatureNameIndex", Int::class.javaPrimitiveType).invoke(fb, nIdx)
                 fb.javaClass.getMethod("setFeatureKeyNameIndex", Int::class.javaPrimitiveType).invoke(fb, kIdx)
