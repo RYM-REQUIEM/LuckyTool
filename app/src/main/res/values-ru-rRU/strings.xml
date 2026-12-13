@@ -1223,4 +1223,57 @@
     <string name="opgal_ai_lighting">AI-портретная подсветка</string>
     <string name="opgal_olive_proxdr">ProXDR для обложек Живых фото</string>
     <string name="opgal_lumo_wm">Водяной знак LUMO в Галерее</string>
+    <string name="opcam_liquid_glass_ui">Интерфейс Камеры Liquid Glass (ColorOS 17)</string>
+    <string name="opcam_liquid_glass_ui_summary">Включает кросс-оконное стеклянное размытие, плавные анимации блюра и радиусы размытия на кнопке затвора, зуме, подсказках и кнопках.</string>
+    <string name="opcam_force_hdr_button">Кнопка принудительного HDR / ProXDR</string>
+    <string name="opcam_force_hdr_button_summary">Открывает ручной переключатель HDR (Вкл/Авто/Выкл), яркий ProXDR-превью (усиление HDR-экрана 5x), Ultra HDR, 10-бит HEIF и HLG10/3HDR видео.</string>
+    <string name="opcam_force_dolby_button">Кнопка принудительного Dolby Vision (запоминать)</string>
+    <string name="opcam_force_dolby_button_summary">Открывает переключатель Dolby Vision в режиме Видео (30/60 к/с, SAT, фронтальная) и навсегда запоминает состояние переключателя.</string>
+
+    <!-- Студия кастомного водяного знака -->
+    <string name="cwm_studio_category">Студия кастомного водяного знака (нативный)</string>
+    <string name="cwm_studio_category_summary">Полный конструктор водяного знака: своя PNG/JPG картинка, текст, EXIF, позиция и рамка на нативном движке ColorOS WatermarkMasterStyle (baseImageSize=360). Не съезжает в горизонталке и нативно редактируется/удаляется в Галерее.</string>
+    <string name="cwm_enabled">Включить студию кастомного водяного знака</string>
+    <string name="cwm_enabled_summary">Подменяет выбранный нативный слот стиля в Камере и Галерее. После настройки перезапустите Камеру и Галерею, затем выберите стиль «Текст 1» или «Бренд 1».</string>
+    <string name="cwm_slot_mode">Целевой слот водяного знака</string>
+    <string name="cwm_slot_overlay">Наложение поверх фото (Текст 1)</string>
+    <string name="cwm_slot_frame">Нижняя рамка (Бренд 1)</string>
+    <string name="cwm_slot_both">Оба слота (Наложение + Рамка)</string>
+    <string name="cwm_pick_image">Выбрать картинку / логотип</string>
+    <string name="cwm_pick_image_loaded">Загружено (%1$dx%2$d) · Нажмите, чтобы заменить PNG/JPG</string>
+    <string name="cwm_pick_image_empty">Картинка не выбрана · Нажмите для выбора PNG/JPG (прозрачность поддерживается)</string>
+    <string name="cwm_clear_image">Удалить картинку</string>
+    <string name="cwm_use_image">Показывать свою картинку / логотип</string>
+    <string name="cwm_position">Позиция на фото (Наложение)</string>
+    <string name="cwm_pos_lb">Снизу слева</string>
+    <string name="cwm_pos_bc">Снизу по центру</string>
+    <string name="cwm_pos_rb">Снизу справа</string>
+    <string name="cwm_pos_lt">Сверху слева</string>
+    <string name="cwm_pos_tc">Сверху по центру</string>
+    <string name="cwm_pos_rt">Сверху справа</string>
+    <string name="cwm_pos_center">По центру</string>
+    <string name="cwm_layout">Компоновка картинки и текста</string>
+    <string name="cwm_layout_img_left">Картинка слева + текст справа</string>
+    <string name="cwm_layout_img_right">Текст слева + картинка справа</string>
+    <string name="cwm_layout_img_top">Картинка сверху + текст снизу</string>
+    <string name="cwm_layout_img_only">Только картинка / логотип (без текста)</string>
+    <string name="cwm_img_width">Ширина картинки (ед. из 360)</string>
+    <string name="cwm_img_height">Высота картинки (ед. из 360)</string>
+    <string name="cwm_border_x">Отступ от бокового края</string>
+    <string name="cwm_border_y">Отступ от верхнего/нижнего края</string>
+    <string name="cwm_title">Заголовок (свой текст)</string>
+    <string name="cwm_title_summary">Оставьте пустым, чтобы автоматически подставлялась модель устройства.</string>
+    <string name="cwm_subtitle">Подпись / вторая строка</string>
+    <string name="cwm_subtitle_summary">Необязательная строка (ник, слоган или пометка).</string>
+    <string name="cwm_show_exif">Показывать параметры камеры (EXIF)</string>
+    <string name="cwm_show_date">Показывать дату и время</string>
+    <string name="cwm_text_size">Размер шрифта</string>
+    <string name="cwm_text_color">Цвет текста наложения (Hex)</string>
+    <string name="cwm_text_shadow">Тень под текстом наложения</string>
+    <string name="cwm_frame_bg">Цвет фона рамки (Hex)</string>
+    <string name="cwm_frame_fg">Цвет текста в рамке (Hex)</string>
+    <string name="cwm_frame_height">Высота нижней рамки</string>
+    <string name="cwm_preview_title">Живое превью (Портрет и Горизонталка)</string>
+    <string name="cwm_preview_portrait">Портрет 3:4</string>
+    <string name="cwm_preview_landscape">Альбом 4:3</string>
 </resources>

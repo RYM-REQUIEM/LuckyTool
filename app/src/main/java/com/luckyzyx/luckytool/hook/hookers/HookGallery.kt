@@ -3,6 +3,7 @@ package com.luckyzyx.luckytool.hook.hookers
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.luckyzyx.luckytool.hook.globals.HookGlobalSystemProperties
 import com.luckyzyx.luckytool.hook.scopes.camera.HookCameraConfig
+import com.luckyzyx.luckytool.hook.scopes.camera.watermark.CustomWatermarkHook
 import com.luckyzyx.luckytool.hook.scopes.gallery.GalleryWaterMarkWordDialog
 import com.luckyzyx.luckytool.hook.scopes.gallery.HookFunctionManager
 import com.luckyzyx.luckytool.hook.scopes.gallery.HookSystemStorage
@@ -49,6 +50,8 @@ object HookGallery : YukiBaseHooker() {
 
             //内置 OPCameraPro 相册增强
             loadHooker(OpGalleryProHooks(dexKitBridge))
+            //原生兼容自定义水印引擎 (Camera & Gallery MasterStyle)
+            loadHooker(CustomWatermarkHook(dexKitBridge))
         }
     }
 }

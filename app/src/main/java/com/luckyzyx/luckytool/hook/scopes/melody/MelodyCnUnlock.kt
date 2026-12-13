@@ -5,13 +5,17 @@ import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.intercept
 import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
+import com.highcapable.yukihookapi.hook.log.YLog
 import com.luckyzyx.luckytool.utils.ModulePrefs
 
 /**
  * Unlocks Chinese Wireless Headphones (com.oplus.melody) features on Global / IN ColorOS 16/17:
  * - Spoofs CN region properties inside com.oplus.melody so custom themes, 3D animations, extra
  *   earbud settings and Fluid Cloud / Seedling headphone capsules are not hidden by Global gates.
- * - Forces 3D model support and extended functions in WhitelistConfigDTO$Function.
+ * - Forces 3D model support, custom DIY themes, carousel themes and removes theme blacklists in
+ *   WhitelistConfigDTO$Function (without enabling Realme's duplicate RlmMoreFunction button).
+ * - Forces PerformanceChecker$PerformanceLevel.High & disables LightOS check so detail_model.vfxms
+ *   renders as interactive 3D instead of falling back to static PNG.
  * - Enables Fluid Cloud / Seedling capsule feature flags queried via OplusFeatureConfigManager.
  */
 object MelodyCnUnlock : YukiBaseHooker() {
@@ -45,6 +49,7 @@ object MelodyCnUnlock : YukiBaseHooker() {
                         when {
                             key in CN_REGION_KEYS -> result = "CN"
                             key in EXP_BOOL_KEYS -> result = "false"
+                            key == "ro.oplus.os_type" -> result = "full"
                         }
                     }
                 }
@@ -94,11 +99,13 @@ object MelodyCnUnlock : YukiBaseHooker() {
             }
         }
 
-        // 3. Force 3D animation model & extra settings in WhitelistConfigDTO$Function
+        // 3. Force 3D animation model, custom DIY themes & carousel themes in WhitelistConfigDTO$Function
+        // NOTE: Do NOT force getRlmMoreFunction — that creates a duplicate "More Settings" button on OnePlus/OPPO!
         "com.oplus.melody.common.data.WhitelistConfigDTO\$Function".toClassOrNull()?.resolve()?.apply {
             val forceOneGetters = setOf(
                 "getSupport3DModel",
-                "getRlmMoreFunction",
+                "getCustomDress",
+                "getCarouselDress",
                 "getSpatialVip",
                 "getPromptVolume",
                 "getShareCustomEq",
@@ -109,6 +116,53 @@ object MelodyCnUnlock : YukiBaseHooker() {
                 returnType = Int::class
             }.forEach { m ->
                 m.intercept { 1 }
+            }
+            // Clear dress/theme filter blacklist so previously installed or CN-only themes aren't hidden
+            firstMethodOrNull {
+                name = "getDressFilterList"
+                emptyParameters()
+            }?.intercept { emptyList<String>() }
+        }
+
+        // 4. Force VFX 3D ModelViewer PerformanceLevel.High & disable LightOS gate
+        val perfLevelEnum = "com.oplusos.vfxmodelviewer.view.PerformanceChecker\$PerformanceLevel".toClassOrNull()
+        val highLevel = runCatching {
+            perfLevelEnum?.getDeclaredField("High")?.get(null)
+        }.getOrNull()
+        if (highLevel != null) {
+            "com.oplusos.vfxmodelviewer.view.PerformanceChecker".toClassOrNull()?.resolve()?.apply {
+                firstMethodOrNull {
+                    name = "getPerformanceLevel"
+                    emptyParameters()
+                }?.intercept { highLevel }
+            }
+            "com.oplusos.vfxmodelviewer.view.ModelViewer\$Companion".toClassOrNull()?.resolve()?.apply {
+                firstMethodOrNull {
+                    name = "getPerformanceLevel"
+                    emptyParameters()
+                }?.intercept { highLevel }
+            }
+        }
+
+        // Prevent PhoneUtils.isOplusOsLight (O.u) from blocking 3D model
+        "com.oplus.melody.common.util.O".toClassOrNull()?.resolve()?.apply {
+            firstMethodOrNull {
+                name = "u"
+                emptyParameters()
+                returnType = Boolean::class
+            }?.intercept { false }
+        }
+
+        // Log MelodyDetailModelView.c() result for verification
+        "com.oplus.melody.ui.widget.MelodyDetailModelView".toClassOrNull()?.resolve()?.apply {
+            firstMethodOrNull {
+                name = "c"
+                emptyParameters()
+                returnType = Boolean::class
+            }?.hook {
+                after {
+                    YLog.info("RequiemMelody: MelodyDetailModelView.is3DModelSupported() -> $result")
+                }
             }
         }
     }

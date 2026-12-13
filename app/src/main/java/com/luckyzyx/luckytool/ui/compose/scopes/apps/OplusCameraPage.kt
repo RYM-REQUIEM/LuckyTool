@@ -264,6 +264,21 @@ object OplusCameraPage {
                     summary = c.getString(R.string.opcam_use_legacy_json_summary),
                     default = true,
                 )
+                switch(
+                    key = "opcam_liquid_glass_ui",
+                    title = c.getString(R.string.opcam_liquid_glass_ui),
+                    summary = c.getString(R.string.opcam_liquid_glass_ui_summary),
+                )
+                switch(
+                    key = "opcam_force_hdr_button",
+                    title = c.getString(R.string.opcam_force_hdr_button),
+                    summary = c.getString(R.string.opcam_force_hdr_button_summary),
+                )
+                switch(
+                    key = "opcam_force_dolby_button",
+                    title = c.getString(R.string.opcam_force_dolby_button),
+                    summary = c.getString(R.string.opcam_force_dolby_button_summary),
+                )
                 switch(key = "opcam_master_mode", title = c.getString(R.string.opcam_master_mode), summary = c.getString(R.string.opcam_master_mode_summary))
                 switch(key = "opcam_master_raw_max", title = c.getString(R.string.opcam_master_raw_max))
                 switch(key = "opcam_master_live", title = c.getString(R.string.opcam_master_live))
@@ -313,6 +328,175 @@ object OplusCameraPage {
                         default = "",
                     )
                 }
+            }
+        }
+        // Студия кастомного водяного знака (Нативный ColorOS WatermarkMasterStyle)
+        group(
+            title = c.getString(R.string.cwm_studio_category),
+            summary = c.getString(R.string.cwm_studio_category_summary),
+        ) {
+            switch(
+                key = "req_cwm_enabled",
+                title = c.getString(R.string.cwm_enabled),
+                summary = c.getString(R.string.cwm_enabled_summary),
+            )
+            if (state.getBoolean("req_cwm_enabled", false)) {
+                custom(
+                    key = "req_cwm_preview_card",
+                    title = c.getString(R.string.cwm_preview_title),
+                ) {
+                    CustomWatermarkLivePreviewCard(state = state)
+                }
+                custom(
+                    key = "req_cwm_image_picker",
+                    title = c.getString(R.string.cwm_pick_image),
+                ) {
+                    CustomWatermarkImagePickerCard(state = state)
+                }
+                switch(
+                    key = "req_cwm_use_image",
+                    title = c.getString(R.string.cwm_use_image),
+                    default = true,
+                )
+                list(
+                    key = "req_cwm_slot_mode",
+                    title = c.getString(R.string.cwm_slot_mode),
+                    entries = arrayOf(
+                        c.getString(R.string.cwm_slot_both),
+                        c.getString(R.string.cwm_slot_overlay),
+                        c.getString(R.string.cwm_slot_frame),
+                    ),
+                    entryValues = arrayOf("both", "overlay", "frame"),
+                    default = "both",
+                    summary = "%s",
+                )
+                list(
+                    key = "req_cwm_position",
+                    title = c.getString(R.string.cwm_position),
+                    entries = arrayOf(
+                        c.getString(R.string.cwm_pos_lb),
+                        c.getString(R.string.cwm_pos_bc),
+                        c.getString(R.string.cwm_pos_rb),
+                        c.getString(R.string.cwm_pos_lt),
+                        c.getString(R.string.cwm_pos_tc),
+                        c.getString(R.string.cwm_pos_rt),
+                        c.getString(R.string.cwm_pos_center),
+                    ),
+                    entryValues = arrayOf(
+                        "leftBottom",
+                        "bottomHorCenter",
+                        "rightBottom",
+                        "leftTop",
+                        "topHorCenter",
+                        "rightTop",
+                        "center",
+                    ),
+                    default = "leftBottom",
+                    summary = "%s",
+                )
+                list(
+                    key = "req_cwm_layout",
+                    title = c.getString(R.string.cwm_layout),
+                    entries = arrayOf(
+                        c.getString(R.string.cwm_layout_img_left),
+                        c.getString(R.string.cwm_layout_img_right),
+                        c.getString(R.string.cwm_layout_img_top),
+                        c.getString(R.string.cwm_layout_img_only),
+                    ),
+                    entryValues = arrayOf("row_img_left", "row_img_right", "col_img_top", "img_only"),
+                    default = "row_img_left",
+                    summary = "%s",
+                )
+                slider(
+                    key = "req_cwm_img_w",
+                    title = c.getString(R.string.cwm_img_width),
+                    valueRange = 12..180,
+                    step = 2,
+                    default = 44,
+                    valueLabel = { "${it}u" },
+                )
+                slider(
+                    key = "req_cwm_img_h",
+                    title = c.getString(R.string.cwm_img_height),
+                    valueRange = 12..140,
+                    step = 2,
+                    default = 44,
+                    valueLabel = { "${it}u" },
+                )
+                slider(
+                    key = "req_cwm_border_x",
+                    title = c.getString(R.string.cwm_border_x),
+                    valueRange = 0..60,
+                    step = 2,
+                    default = 18,
+                    valueLabel = { "${it}u" },
+                )
+                slider(
+                    key = "req_cwm_border_y",
+                    title = c.getString(R.string.cwm_border_y),
+                    valueRange = 0..60,
+                    step = 2,
+                    default = 18,
+                    valueLabel = { "${it}u" },
+                )
+                editText(
+                    key = "req_cwm_title",
+                    title = c.getString(R.string.cwm_title),
+                    dialogMessage = c.getString(R.string.cwm_title_summary),
+                    default = "",
+                )
+                editText(
+                    key = "req_cwm_subtitle",
+                    title = c.getString(R.string.cwm_subtitle),
+                    dialogMessage = c.getString(R.string.cwm_subtitle_summary),
+                    default = "",
+                )
+                switch(
+                    key = "req_cwm_show_exif",
+                    title = c.getString(R.string.cwm_show_exif),
+                    default = true,
+                )
+                switch(
+                    key = "req_cwm_show_date",
+                    title = c.getString(R.string.cwm_show_date),
+                    default = false,
+                )
+                slider(
+                    key = "req_cwm_text_size",
+                    title = c.getString(R.string.cwm_text_size),
+                    valueRange = 6..24,
+                    step = 1,
+                    default = 11,
+                    valueLabel = { "${it}sp" },
+                )
+                editText(
+                    key = "req_cwm_text_color",
+                    title = c.getString(R.string.cwm_text_color),
+                    default = "#FFFFFF",
+                )
+                switch(
+                    key = "req_cwm_text_shadow",
+                    title = c.getString(R.string.cwm_text_shadow),
+                    default = true,
+                )
+                editText(
+                    key = "req_cwm_frame_bg",
+                    title = c.getString(R.string.cwm_frame_bg),
+                    default = "#FFFFFF",
+                )
+                editText(
+                    key = "req_cwm_frame_fg",
+                    title = c.getString(R.string.cwm_frame_fg),
+                    default = "#000000",
+                )
+                slider(
+                    key = "req_cwm_frame_h",
+                    title = c.getString(R.string.cwm_frame_height),
+                    valueRange = 44..110,
+                    step = 2,
+                    default = 68,
+                    valueLabel = { "${it}u" },
+                )
             }
         }
     }

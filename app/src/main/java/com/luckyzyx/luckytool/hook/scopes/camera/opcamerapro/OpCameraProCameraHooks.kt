@@ -29,7 +29,15 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
 
         val osCode = getOSVersionCode
         val settings = OpCameraProConfig.loadCameraSettings(prefs)
+        val tagMap = OpCameraProConfig.buildVendorTagMap(settings, osCode)
 
+        YLog.info(
+            "RequiemOpCamPro: init osCode=$osCode tags=${tagMap.size} " +
+                "liquidGlass=${settings.enableLiquidGlassUi} hdrBtn=${settings.enableForceHdrButton} " +
+                "dolbyBtn=${settings.enableForceDolbyButton} master=${settings.enableMasterMode} xpan=${settings.enableXPAN}"
+        )
+
+        hookLiveVendorTagGetters(tagMap)
         hookCameraConfigJson(osCode)
         hookFilterGroup(settings, osCode)
         hookProtobufFeature(settings)
@@ -39,6 +47,45 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
             hookPreviewHdr(settings, dexKitBridge)
             hookDeviceName(settings, dexKitBridge)
         }
+    }
+
+    /**
+     * ColorOS 15/16/17 CameraConfig.y() reads FeatureApi.getProjectSupportFeatureValue() FIRST,
+     * then falls back to CameraUnitUtils -> CameraAdapterUtils -> CameraConfigHelper,
+     * while APS/IPU/Watermark read ApsUtils & VendorConfigure & BaseProcessUnitSDK.
+     * Hooking all of them ensures every enabled VendorTag takes effect immediately on ColorOS 17.
+     */
+    private fun hookLiveVendorTagGetters(tagMap: Map<String, String>) {
+        if (tagMap.isEmpty()) return
+
+        val getterTargets = listOf(
+            "com.oplus.ocs.camera.config.FeatureApi" to "getProjectSupportFeatureValue",
+            "com.oplus.ocs.camera.configure.CameraConfigure" to "getProjectSupportFeatureValue",
+            "com.oplus.ocs.camera.appinterface.adapter.CameraUnitUtils" to "getVendorTagConfig",
+            "com.oplus.ocs.camera.appinterface.adapter.CameraAdapterUtils" to "getVendorTagConfig",
+            "com.oplus.ocs.camera.producer.info.CameraConfigHelper" to "getConfigValue",
+            "com.oplus.ocs.camera.consumer.apsAdapter.adapter.ApsUtils" to "getVendorTagConfig",
+            "com.oplus.ocs.camera.ipuapi.process.watermark.config.VendorConfigure" to "getVendorTagConfig",
+            "com.oplus.ocs.camera.ipusdk.processunit.BaseProcessUnitSDK" to "getVendorTagConfig",
+        )
+
+        var hookedCount = 0
+        for ((clsName, methodName) in getterTargets) {
+            val cls = clsName.toClassOrNull() ?: continue
+            val m = cls.resolve().firstMethodOrNull {
+                name = methodName
+                parameters(String::class)
+            } ?: continue
+            m.hook {
+                after {
+                    val key = args.firstOrNull() as? String ?: return@after
+                    val overrideVal = tagMap[key] ?: return@after
+                    result = overrideVal
+                }
+            }
+            hookedCount++
+        }
+        YLog.info("RequiemOpCamPro: hooked $hookedCount/${getterTargets.size} VendorTag/FeatureApi getters")
     }
 
     private fun hookCameraConfigJson(osCode: Int) {
@@ -120,7 +167,12 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
     }
 
     private fun hookProtobufFeature(settings: OpCamVendorSettings) {
-        if (!settings.enableStyleEffect && !settings.enableMasterModeLivePhoto && !settings.enablePortraitRearFlash) return
+        val needsProto = settings.enableStyleEffect ||
+            settings.enableMasterModeLivePhoto ||
+            settings.enablePortraitRearFlash ||
+            settings.enableForceHdrButton ||
+            settings.enableForceDolbyButton
+        if (!needsProto) return
         val tableCls = "com.oplus.ocs.camera.configure.ProtobufFeatureConfig\$FeatureTable".toClassOrNull() ?: return
         val featureCls = "com.oplus.ocs.camera.configure.ProtobufFeatureConfig\$Feature".toClassOrNull() ?: return
 
@@ -158,6 +210,41 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
                             listOf(
                                 ProtoFeatureSpec("com.oplus.preview.flash.mode", "com.oplus.preview.flash.mode", "", "", "main_menu,other_app,video_other_app,quick_launch,watch,gimbal", "int"),
                                 ProtoFeatureSpec("com.oplus.preview.flash.mode", "pref_camera_flashmode_key", "[on,off,torch,auto]", "off", "main_menu,other_app,video_other_app,quick_launch,watch,gimbal", "string"),
+                            )
+                        )
+                    }
+                    if (settings.enableForceHdrButton) {
+                        val hdrSpec = listOf(
+                            ProtoFeatureSpec(
+                                "com.oplus.camera.feature.hdr",
+                                "pref_camera_hdr_mode_key",
+                                "[off,auto,on]",
+                                "auto",
+                                "main_menu,other_app,video_other_app,quick_launch,watch,gimbal",
+                                "string"
+                            )
+                        )
+                        for (mode in listOf("common", "portrait_mode", "night", "professional_mode")) {
+                            applyProtoMod(
+                                builder, strPool, featureCls, mode,
+                                listOf("rear_sat", "rear_main", "rear_wide", "rear_tele", "front_main"),
+                                hdrSpec
+                            )
+                        }
+                    }
+                    if (settings.enableForceDolbyButton) {
+                        applyProtoMod(
+                            builder, strPool, featureCls, "commonVideo",
+                            listOf("rear_sat", "rear_main", "rear_wide", "rear_tele", "front_main"),
+                            listOf(
+                                ProtoFeatureSpec(
+                                    "com.oplus.configure.video.dolby",
+                                    "com.oplus.configure.video.dolby",
+                                    "[off,on]",
+                                    "off",
+                                    "main_menu,other_app,video_other_app,quick_launch,watch,gimbal",
+                                    "string"
+                                )
                             )
                         )
                     }

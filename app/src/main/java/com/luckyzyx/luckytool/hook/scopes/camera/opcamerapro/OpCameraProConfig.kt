@@ -96,6 +96,9 @@ data class OpCamVendorSettings(
     val enableGRWatermark: Boolean = false,
     val enableLUMO: Boolean = false,
     val enableHasselbladHighPixel: Boolean = false,
+    val enableLiquidGlassUi: Boolean = false,
+    val enableForceHdrButton: Boolean = false,
+    val enableForceDolbyButton: Boolean = false,
     val enableCustomWatermarkName: Boolean = false,
     val deviceName: String = "",
 )
@@ -213,6 +216,9 @@ object OpCameraProConfig {
             enableGRWatermark = b("opcam_gr_wm", "enableGRWatermark"),
             enableLUMO = b("opcam_lumo", "enableLUMO"),
             enableHasselbladHighPixel = b("opcam_hasselblad_hp", "enableHasselbladHighPixel"),
+            enableLiquidGlassUi = b("opcam_liquid_glass_ui", "enableLiquidGlassUi"),
+            enableForceHdrButton = b("opcam_force_hdr_button", "enableForceHdrButton"),
+            enableForceDolbyButton = b("opcam_force_dolby_button", "enableForceDolbyButton"),
             enableCustomWatermarkName = b("opcam_custom_wm_name_on", "enableCustomWatermarkName"),
             deviceName = s("opcam_custom_wm_name", "deviceName"),
         )
@@ -244,6 +250,16 @@ object OpCameraProConfig {
 
     fun isOplusCameraConfig(configName: String): Boolean =
         configName.contains("oplus_camera_config", ignoreCase = true)
+
+    fun buildVendorTagMap(settings: OpCamVendorSettings, osCode: Int): Map<String, String> {
+        val entries = mutableListOf<VendorTagEntry>()
+        collectVendorTags(settings, osCode, entries)
+        val map = LinkedHashMap<String, String>(entries.size)
+        for (e in entries) {
+            map[e.vendorTag] = e.value.toString()
+        }
+        return map
+    }
 
     fun patchCameraConfigJson(originalJson: String, settings: OpCamVendorSettings, osCode: Int): String {
         return try {
@@ -337,6 +353,24 @@ object OpCameraProConfig {
 
                 // Master Mode (Version 2)
                 if (vendorTags.enableMasterMode) {
+                    addTag(out,
+                        VendorTagEntry(
+                            "com.oplus.feature.master.mode.support",
+                            "Byte",
+                            "1",
+                            "1"
+                        ),
+                        MergeStrategy.OVERRIDE
+                    )
+                    addTag(out,
+                        VendorTagEntry(
+                            "com.oplus.feature.master.ui.mode.support",
+                            "Byte",
+                            "1",
+                            "1"
+                        ),
+                        MergeStrategy.OVERRIDE
+                    )
                     addTag(out, 
                         VendorTagEntry(
                             "com.oplus.feature.master.mode.version",
@@ -1812,6 +1846,78 @@ object OpCameraProConfig {
                         ),
                         MergeStrategy.OVERRIDE
                     )
+                }
+
+                // Hasselblad High Pixel (uncommented & fixed for ColorOS 15/16/17)
+                if ((osCode >= 35) && vendorTags.enableHasselbladHighPixel) {
+                    addTag(out,
+                        VendorTagEntry(
+                            "com.oplus.camera.hasselblad.super.definition.support",
+                            "Byte",
+                            "1",
+                            "1"
+                        ),
+                        MergeStrategy.OVERRIDE
+                    )
+                }
+
+                // ColorOS 17 Liquid Glass Camera UI (cross-window glass blur & blending transitions)
+                if (vendorTags.enableLiquidGlassUi) {
+                    addTag(out, VendorTagEntry("com.oplus.camera.support.cross.window.blur", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.disable.blur.background.drawable", "Byte", "1", "0"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.blending.blur.animation.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.blur.to.clean.animation.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.button.blur.radius", "Int32", "1", "60"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.shutter.button.blur.radius", "Int32", "1", "65"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.zoom.blur.radius", "Int32", "1", "55"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.hint.blur.radius", "Int32", "1", "50"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.setting.blur.radius", "Int32", "1", "55"), MergeStrategy.OVERRIDE)
+                }
+
+                // Forced HDR / ProXDR Switch & Live Vivid HDR Preview
+                if (vendorTags.enableForceHdrButton) {
+                    addTag(out, VendorTagEntry("com.oplus.camera.capture.hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.capture.hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.enable", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.preview.hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.video.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.brightness.ratio", "Float", "1", "5.0"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.video.brightness.ratio", "Float", "1", "5.0"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.livephoto.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.front.portrait.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.transform.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.transform.video.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.support.hdr.color.transform", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.common.cap.preview.sdr.to.hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.ultra.hdr.enable", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.local.hdr", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.preview.show_hdr_icon", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.hdr.auto.first.setting.highlight", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.live.hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.live.hdr.sat.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.3hdr.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.3hdr.10bit.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.hlg10.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.10bit.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.10bit.enable", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.photo.10bit.enable", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.10bits.heic.encode.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.preview.hdr.cap.mode.value", "String", "6", "common,portrait,night,highPixel,sticker,idPhoto"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.capture.hdr.cap.mode.value", "String", "6", "common,portrait,night,highPixel,sticker,idPhoto"), MergeStrategy.OVERRIDE)
+                }
+
+                // Forced Dolby Vision Video Toggle + Remember Forever
+                if (vendorTags.enableForceDolbyButton) {
+                    addTag(out, VendorTagEntry("com.oplus.configure.video.dolby", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.dolby.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.dolby.video.60fps.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.video.dolby.sat.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.front.video.dolby.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.dolby.switch.remember.forever", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.dolby.video.based.on.hlg", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.support.dolby.video.live.shot", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.dolby.video.watermark.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
                 }
 
                 if (false) {

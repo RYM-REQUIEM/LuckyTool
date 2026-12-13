@@ -1852,4 +1852,57 @@
     <string name="opgal_ai_lighting">AI Portrait Relight</string>
     <string name="opgal_olive_proxdr">Live Photo Cover ProXDR</string>
     <string name="opgal_lumo_wm">LUMO Gallery watermark</string>
+    <string name="opcam_liquid_glass_ui">ColorOS 17 Liquid Glass Camera UI</string>
+    <string name="opcam_liquid_glass_ui_summary">Forces cross-window frosted glass blur, blending blur animations, and crisp glass blur radii on shutter, zoom bar, hints and buttons.</string>
+    <string name="opcam_force_hdr_button">Force HDR / ProXDR button &amp; vivid preview</string>
+    <string name="opcam_force_hdr_button_summary">Unlocks manual HDR On/Auto/Off button, live ProXDR/HDR display boost (brightness ratio 5x), Ultra HDR, 10-bit HEIF and HLG10/3HDR video.</string>
+    <string name="opcam_force_dolby_button">Force Dolby Vision toggle (always remember)</string>
+    <string name="opcam_force_dolby_button_summary">Exposes the Dolby Vision HDR video switch in Video mode (30/60fps, SAT, Front) and remembers your choice permanently.</string>
+
+    <!-- Custom Watermark Studio -->
+    <string name="cwm_studio_category">Custom Watermark Studio (Native Gallery-Safe)</string>
+    <string name="cwm_studio_category_summary">Build your own watermark with custom PNG/JPG image, text, EXIF, position and frame using ColorOS native WatermarkMasterStyle (baseImageSize=360). Scales identically in portrait &amp; landscape and stays 100% editable/removable in stock Gallery.</string>
+    <string name="cwm_enabled">Enable Custom Watermark Studio</string>
+    <string name="cwm_enabled_summary">Injects your custom watermark into selected native ColorOS style slot(s). Restart Camera &amp; Gallery after changes, then pick the Text or Brand style in Camera/Gallery Watermark settings.</string>
+    <string name="cwm_slot_mode">Target native watermark slot</string>
+    <string name="cwm_slot_overlay">Overlay on photo (Text style 1)</string>
+    <string name="cwm_slot_frame">Bottom frame bar (Brand style 1)</string>
+    <string name="cwm_slot_both">Both (Overlay + Frame styles)</string>
+    <string name="cwm_pick_image">Pick custom watermark image / logo</string>
+    <string name="cwm_pick_image_loaded">Loaded (%1$dx%2$d) · Tap to change PNG/JPG</string>
+    <string name="cwm_pick_image_empty">No image selected · Tap to pick PNG/JPG (transparency supported)</string>
+    <string name="cwm_clear_image">Remove image</string>
+    <string name="cwm_use_image">Show custom image / logo</string>
+    <string name="cwm_position">Overlay corner / position</string>
+    <string name="cwm_pos_lb">Bottom-Left</string>
+    <string name="cwm_pos_bc">Bottom-Center</string>
+    <string name="cwm_pos_rb">Bottom-Right</string>
+    <string name="cwm_pos_lt">Top-Left</string>
+    <string name="cwm_pos_tc">Top-Center</string>
+    <string name="cwm_pos_rt">Top-Right</string>
+    <string name="cwm_pos_center">Center</string>
+    <string name="cwm_layout">Image &amp; text layout</string>
+    <string name="cwm_layout_img_left">Image Left + Text Right</string>
+    <string name="cwm_layout_img_right">Text Left + Image Right</string>
+    <string name="cwm_layout_img_top">Image Top + Text Bottom</string>
+    <string name="cwm_layout_img_only">Image / Logo Only (no text)</string>
+    <string name="cwm_img_width">Image width (360-scale units)</string>
+    <string name="cwm_img_height">Image height (360-scale units)</string>
+    <string name="cwm_border_x">Horizontal edge margin</string>
+    <string name="cwm_border_y">Vertical edge margin</string>
+    <string name="cwm_title">Custom title text</string>
+    <string name="cwm_title_summary">Leave blank to automatically show your device model.</string>
+    <string name="cwm_subtitle">Custom subtitle / signature</string>
+    <string name="cwm_subtitle_summary">Optional second line (e.g. your handle, quote, or camera tag).</string>
+    <string name="cwm_show_exif">Show EXIF lens parameters</string>
+    <string name="cwm_show_date">Show date &amp; time</string>
+    <string name="cwm_text_size">Text size</string>
+    <string name="cwm_text_color">Overlay text color (Hex)</string>
+    <string name="cwm_text_shadow">Drop shadow behind overlay text</string>
+    <string name="cwm_frame_bg">Frame background color (Hex)</string>
+    <string name="cwm_frame_fg">Frame text color (Hex)</string>
+    <string name="cwm_frame_height">Bottom frame height</string>
+    <string name="cwm_preview_title">Live preview (Portrait &amp; Landscape)</string>
+    <string name="cwm_preview_portrait">Portrait 3:4</string>
+    <string name="cwm_preview_landscape">Landscape 4:3</string>
 </resources>
