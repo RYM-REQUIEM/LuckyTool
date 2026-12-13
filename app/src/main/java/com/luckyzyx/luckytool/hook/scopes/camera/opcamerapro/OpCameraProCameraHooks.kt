@@ -310,7 +310,29 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
     }
 
     private fun hookDeviceName(settings: OpCamVendorSettings, bridge: DexKitBridge) {
-        if (!settings.enableCustomWatermarkName || settings.deviceName.isBlank()) return
+        val customName = settings.deviceName.takeIf { settings.enableCustomWatermarkName && it.isNotBlank() }
+            ?: preferences(ModulePrefs).getString("req_cwm_title", "").takeIf { it.isNotBlank() }
+            ?: preferences(ModulePrefs).getString("custom_model_watermark", "").takeIf { it.isNotBlank() && it != "None" }
+            ?: return
+
+        // 1. SystemProperties override inside Camera process (market.name / market.enname)
+        "android.os.SystemProperties".toClassOrNull()?.resolve()?.apply {
+            method { name = "get" }.forEach { m ->
+                m.hook {
+                    before {
+                        val key = args.firstOrNull() as? String ?: return@before
+                        if (key == "ro.vendor.oplus.market.name" ||
+                            key == "ro.vendor.oplus.market.enname" ||
+                            key == "ro.product.marketname"
+                        ) {
+                            result = customName
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2. Legacy DexKit hook for SystemPropertiesAddonUt
         val cl = appClassLoader ?: return
         runCatching {
             bridge.findMethod {
@@ -319,11 +341,12 @@ class OpCameraProCameraHooks(private val dexKitBridge: DexKitBridge?) : YukiBase
                 before {
                     val key = args.firstOrNull() as? String ?: return@before
                     if (key == "ro.vendor.oplus.market.name" || key == "ro.vendor.oplus.market.enname") {
-                        result = settings.deviceName
+                        result = customName
                     }
                 }
             }
         }
+        YLog.info("RequiemOpCamPro: custom device watermark name active -> $customName")
     }
 
     private data class ProtoFeatureSpec(

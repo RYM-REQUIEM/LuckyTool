@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.yukihookapi.extension.kavaref.hook
+import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
 import com.luckyzyx.luckytool.utils.ModulePrefs
@@ -28,24 +29,50 @@ class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHoo
         val prefs = preferences(ModulePrefs)
         if (!prefs.getBoolean("req_cwm_enabled", false)) return
 
-        YLog.info("RequiemCustomWM: active in $packageName (logoExists=${CustomWatermarkConfig.hasCustomLogoFile()})")
+        YLog.info("RequiemCustomWM: active in $packageName (leftLogo=${CustomWatermarkConfig.hasCustomLogoFile()}, rightLogo=${CustomWatermarkConfig.hasCustomRightLogoFile()})")
 
-        // 1. Intercept WatermarkMasterStyle JSON asset reads dynamically
-        AssetManager::class.java.resolve().firstMethodOrNull {
+        // 0. Override market name if user set a custom device name / watermark title
+        val customDeviceName = prefs.getString("req_cwm_title", "").takeIf { it.isNotBlank() }
+            ?: if (prefs.getBoolean("opcam_custom_wm_name_on", false)) {
+                prefs.getString("opcam_custom_wm_name", "").takeIf { it.isNotBlank() }
+            } else {
+                prefs.getString("custom_model_watermark", "").takeIf { it.isNotBlank() && it != "None" }
+            }
+        if (customDeviceName != null) {
+            "android.os.SystemProperties".toClassOrNull()?.resolve()?.apply {
+                method { name = "get" }.forEach { m ->
+                    m.hook {
+                        before {
+                            val key = args.firstOrNull() as? String ?: return@before
+                            if (key == "ro.vendor.oplus.market.name" ||
+                                key == "ro.vendor.oplus.market.enname" ||
+                                key == "ro.product.marketname"
+                            ) {
+                                result = customDeviceName
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 1. Intercept WatermarkMasterStyle JSON asset reads dynamically (both open(String) & open(String, int))
+        AssetManager::class.java.resolve().method {
             name = "open"
-            parameters(String::class)
-        }?.hook {
-            before {
-                val assetName = args.getOrNull(0) as? String ?: return@before
-                if (!assetName.startsWith("watermark_master_styles/")) return@before
-                val live = CustomWatermarkConfig.load(preferences(ModulePrefs))
-                if (!CustomWatermarkConfig.shouldInterceptAsset(assetName, live)) return@before
-                runCatching {
-                    val json = CustomWatermarkConfig.buildJsonForAsset(assetName, live)
-                    result = ByteArrayInputStream(json.toByteArray(Charsets.UTF_8))
-                    YLog.info("RequiemCustomWM: served custom JSON for $assetName (pos=${live.position}, layout=${live.layoutMode})")
-                }.onFailure {
-                    YLog.warn("RequiemCustomWM: JSON build failed for $assetName -> $it")
+        }.forEach { m ->
+            m.hook {
+                before {
+                    val assetName = args.getOrNull(0) as? String ?: return@before
+                    if (!assetName.startsWith("watermark_master_styles/")) return@before
+                    val live = CustomWatermarkConfig.load(preferences(ModulePrefs))
+                    if (!CustomWatermarkConfig.shouldInterceptAsset(assetName, live)) return@before
+                    runCatching {
+                        val json = CustomWatermarkConfig.buildJsonForAsset(assetName, live)
+                        result = ByteArrayInputStream(json.toByteArray(Charsets.UTF_8))
+                        YLog.info("RequiemCustomWM: served custom JSON for $assetName (pos=${live.position}, layout=${live.layoutMode})")
+                    }.onFailure {
+                        YLog.warn("RequiemCustomWM: JSON build failed for $assetName -> $it")
+                    }
                 }
             }
         }
@@ -78,8 +105,12 @@ class CustomWatermarkHook(private val dexKitBridge: DexKitBridge?) : YukiBaseHoo
                 methodData.getMethodInstance(cl).hook {
                     before {
                         val resName = args.getOrNull(1) as? String ?: return@before
-                        if (!resName.startsWith(CustomWatermarkConfig.LOGO_RES_PREFIX)) return@before
-                        val logoFile = File(CustomWatermarkConfig.LOGO_PATH)
+                        val logoPath = when {
+                            resName.startsWith(CustomWatermarkConfig.LOGO_RES_PREFIX) -> CustomWatermarkConfig.LOGO_PATH
+                            resName.startsWith(CustomWatermarkConfig.LOGO_RIGHT_RES_PREFIX) -> CustomWatermarkConfig.LOGO_RIGHT_PATH
+                            else -> return@before
+                        }
+                        val logoFile = File(logoPath)
                         if (!logoFile.isFile || !logoFile.canRead()) {
                             YLog.warn("RequiemCustomWM: custom logo file missing/unreadable: ${logoFile.absolutePath}")
                             return@before

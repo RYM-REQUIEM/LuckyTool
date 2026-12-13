@@ -97,6 +97,7 @@ data class OpCamVendorSettings(
     val enableLUMO: Boolean = false,
     val enableHasselbladHighPixel: Boolean = false,
     val enableLiquidGlassUi: Boolean = false,
+    val enableHasselbladOrangeUi: Boolean = false,
     val enableForceHdrButton: Boolean = false,
     val enableForceDolbyButton: Boolean = false,
     val enableCustomWatermarkName: Boolean = false,
@@ -217,6 +218,7 @@ object OpCameraProConfig {
             enableLUMO = b("opcam_lumo", "enableLUMO"),
             enableHasselbladHighPixel = b("opcam_hasselblad_hp", "enableHasselbladHighPixel"),
             enableLiquidGlassUi = b("opcam_liquid_glass_ui", "enableLiquidGlassUi"),
+            enableHasselbladOrangeUi = b("opcam_hasselblad_orange_ui", "enableHasselbladOrangeUi"),
             enableForceHdrButton = b("opcam_force_hdr_button", "enableForceHdrButton"),
             enableForceDolbyButton = b("opcam_force_dolby_button", "enableForceDolbyButton"),
             enableCustomWatermarkName = b("opcam_custom_wm_name_on", "enableCustomWatermarkName"),
@@ -1848,20 +1850,16 @@ object OpCameraProConfig {
                     )
                 }
 
-                // Hasselblad High Pixel (uncommented & fixed for ColorOS 15/16/17)
+                // Safe High-Pixel Enhancements (NOTE: com.oplus.camera.hasselblad.super.definition.support
+                // crashes on non-Hasselblad 50MP HALs like OnePlus 13R IMX906, so use safe high-pixel tags!)
                 if ((osCode >= 35) && vendorTags.enableHasselbladHighPixel) {
-                    addTag(out,
-                        VendorTagEntry(
-                            "com.oplus.camera.hasselblad.super.definition.support",
-                            "Byte",
-                            "1",
-                            "1"
-                        ),
-                        MergeStrategy.OVERRIDE
-                    )
+                    addTag(out, VendorTagEntry("com.oplus.feature.high.pixel.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.high.pixel.face.rectify.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.feature.high.pixel.preevlist.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.camera.high.pixel.mode.4k.live.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
                 }
 
-                // ColorOS 17 Liquid Glass Camera UI (cross-window glass blur & blending transitions)
+                // ColorOS 17 Liquid Glass Camera UI (cross-window glass blur + flagship Hasselblad Orange accents)
                 if (vendorTags.enableLiquidGlassUi) {
                     addTag(out, VendorTagEntry("com.oplus.camera.support.cross.window.blur", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
                     addTag(out, VendorTagEntry("com.oplus.disable.blur.background.drawable", "Byte", "1", "0"), MergeStrategy.OVERRIDE)
@@ -1872,6 +1870,15 @@ object OpCameraProConfig {
                     addTag(out, VendorTagEntry("com.oplus.camera.zoom.blur.radius", "Int32", "1", "55"), MergeStrategy.OVERRIDE)
                     addTag(out, VendorTagEntry("com.oplus.camera.hint.blur.radius", "Int32", "1", "50"), MergeStrategy.OVERRIDE)
                     addTag(out, VendorTagEntry("com.oplus.camera.setting.blur.radius", "Int32", "1", "55"), MergeStrategy.OVERRIDE)
+                    // Flagship Hasselblad Orange shutter & UI accents alongside Liquid Glass
+                    addTag(out, VendorTagEntry("com.oplus.use.hasselblad.style.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.professional.use.hasselblad.style.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                }
+
+                // Standalone Hasselblad Flagship Orange UI Accent Theme
+                if (vendorTags.enableHasselbladOrangeUi) {
+                    addTag(out, VendorTagEntry("com.oplus.use.hasselblad.style.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
+                    addTag(out, VendorTagEntry("com.oplus.professional.use.hasselblad.style.support", "Byte", "1", "1"), MergeStrategy.OVERRIDE)
                 }
 
                 // Forced HDR / ProXDR Switch & Live Vivid HDR Preview

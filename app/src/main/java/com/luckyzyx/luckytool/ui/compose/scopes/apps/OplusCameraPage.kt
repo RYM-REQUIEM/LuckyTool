@@ -270,6 +270,11 @@ object OplusCameraPage {
                     summary = c.getString(R.string.opcam_liquid_glass_ui_summary),
                 )
                 switch(
+                    key = "opcam_hasselblad_orange_ui",
+                    title = c.getString(R.string.opcam_hasselblad_orange_ui),
+                    summary = c.getString(R.string.opcam_hasselblad_orange_ui_summary),
+                )
+                switch(
                     key = "opcam_force_hdr_button",
                     title = c.getString(R.string.opcam_force_hdr_button),
                     summary = c.getString(R.string.opcam_force_hdr_button_summary),
@@ -351,11 +356,22 @@ object OplusCameraPage {
                     key = "req_cwm_image_picker",
                     title = c.getString(R.string.cwm_pick_image),
                 ) {
-                    CustomWatermarkImagePickerCard(state = state)
+                    CustomWatermarkImagePickerCard(state = state, isRightSlot = false)
                 }
                 switch(
                     key = "req_cwm_use_image",
                     title = c.getString(R.string.cwm_use_image),
+                    default = true,
+                )
+                custom(
+                    key = "req_cwm_image_right_picker",
+                    title = c.getString(R.string.cwm_pick_image_right),
+                ) {
+                    CustomWatermarkImagePickerCard(state = state, isRightSlot = true)
+                }
+                switch(
+                    key = "req_cwm_use_image_right",
+                    title = c.getString(R.string.cwm_use_image_right),
                     default = true,
                 )
                 list(
@@ -391,20 +407,21 @@ object OplusCameraPage {
                         "rightTop",
                         "center",
                     ),
-                    default = "leftBottom",
+                    default = "bottomHorCenter",
                     summary = "%s",
                 )
                 list(
                     key = "req_cwm_layout",
                     title = c.getString(R.string.cwm_layout),
                     entries = arrayOf(
+                        c.getString(R.string.cwm_layout_both_sides),
                         c.getString(R.string.cwm_layout_img_left),
                         c.getString(R.string.cwm_layout_img_right),
                         c.getString(R.string.cwm_layout_img_top),
                         c.getString(R.string.cwm_layout_img_only),
                     ),
-                    entryValues = arrayOf("row_img_left", "row_img_right", "col_img_top", "img_only"),
-                    default = "row_img_left",
+                    entryValues = arrayOf("row_both_sides", "row_img_left", "row_img_right", "col_img_top", "img_only"),
+                    default = "row_both_sides",
                     summary = "%s",
                 )
                 slider(
@@ -418,6 +435,22 @@ object OplusCameraPage {
                 slider(
                     key = "req_cwm_img_h",
                     title = c.getString(R.string.cwm_img_height),
+                    valueRange = 12..140,
+                    step = 2,
+                    default = 44,
+                    valueLabel = { "${it}u" },
+                )
+                slider(
+                    key = "req_cwm_img2_w",
+                    title = c.getString(R.string.cwm_img2_width),
+                    valueRange = 12..180,
+                    step = 2,
+                    default = 44,
+                    valueLabel = { "${it}u" },
+                )
+                slider(
+                    key = "req_cwm_img2_h",
+                    title = c.getString(R.string.cwm_img2_height),
                     valueRange = 12..140,
                     step = 2,
                     default = 44,

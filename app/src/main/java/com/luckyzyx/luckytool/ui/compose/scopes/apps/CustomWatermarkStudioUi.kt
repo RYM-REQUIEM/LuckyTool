@@ -53,13 +53,23 @@ import java.io.File
 import java.io.FileOutputStream
 
 @Composable
-fun CustomWatermarkImagePickerCard(state: PrefState) {
+fun CustomWatermarkImagePickerCard(
+    state: PrefState,
+    isRightSlot: Boolean = false,
+) {
     val context = LocalContext.current
-    val imgVer by state.stringFlow("req_cwm_img_ver", "1").collectAsStateWithLifecycle()
+    val verKey = if (isRightSlot) "req_cwm_img2_ver" else "req_cwm_img_ver"
+    val wKey = if (isRightSlot) "req_cwm_img2_w" else "req_cwm_img_w"
+    val hKey = if (isRightSlot) "req_cwm_img2_h" else "req_cwm_img_h"
+    val enableKey = if (isRightSlot) "req_cwm_use_image_right" else "req_cwm_use_image"
+    val filePath = if (isRightSlot) CustomWatermarkConfig.LOGO_RIGHT_PATH else CustomWatermarkConfig.LOGO_PATH
+    val titleRes = if (isRightSlot) R.string.cwm_pick_image_right else R.string.cwm_pick_image
+
+    val imgVer by state.stringFlow(verKey, "1").collectAsStateWithLifecycle()
     var reloadNonce by remember { mutableIntStateOf(0) }
 
-    val logoBitmap = remember(imgVer, reloadNonce) {
-        val f = File(CustomWatermarkConfig.LOGO_PATH)
+    val logoBitmap = remember(imgVer, reloadNonce, filePath) {
+        val f = File(filePath)
         if (f.isFile && f.length() > 0L) BitmapFactory.decodeFile(f.absolutePath) else null
     }
 
@@ -72,7 +82,6 @@ fun CustomWatermarkImagePickerCard(state: PrefState) {
             File(dir, ".nomedia").apply { if (!exists()) createNewFile() }
             val bmp = context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
                 ?: error("Cannot decode image")
-            // Scale down huge images to max 1024px to stay crisp yet fast in Camera/Gallery
             val maxDim = 1024
             val scaled = if (bmp.width > maxDim || bmp.height > maxDim) {
                 val ratio = minOf(maxDim.toFloat() / bmp.width, maxDim.toFloat() / bmp.height)
@@ -83,18 +92,17 @@ fun CustomWatermarkImagePickerCard(state: PrefState) {
                     true,
                 )
             } else bmp
-            val outFile = File(CustomWatermarkConfig.LOGO_PATH)
+            val outFile = File(filePath)
             FileOutputStream(outFile).use { fos ->
                 scaled.compress(Bitmap.CompressFormat.PNG, 100, fos)
             }
             outFile.setReadable(true, false)
-            // Update aspect ratio width/height defaults smoothly
             val aspect = scaled.width.toFloat() / scaled.height.coerceAtLeast(1).toFloat()
-            val curH = state.getInt("req_cwm_img_h", 44).coerceIn(16, 120)
+            val curH = state.getInt(hKey, 44).coerceIn(16, 120)
             val newW = (curH * aspect).toInt().coerceIn(16, 160)
-            state.set("req_cwm_img_w", newW)
-            state.set("req_cwm_img_ver", System.currentTimeMillis().toString())
-            state.set("req_cwm_use_image", true)
+            state.set(wKey, newW)
+            state.set(verKey, System.currentTimeMillis().toString())
+            state.set(enableKey, true)
             reloadNonce++
             Toast.makeText(context, "PNG saved (${scaled.width}x${scaled.height})", Toast.LENGTH_SHORT).show()
         }.onFailure { err ->
@@ -129,12 +137,16 @@ fun CustomWatermarkImagePickerCard(state: PrefState) {
                         contentScale = ContentScale.Fit,
                     )
                 } else {
-                    Text("PNG", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (isRightSlot) "PNG 2" else "PNG 1",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = stringResource(R.string.cwm_pick_image),
+                    text = stringResource(titleRes),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -154,13 +166,13 @@ fun CustomWatermarkImagePickerCard(state: PrefState) {
                 onClick = { picker.launch("image/*") },
                 modifier = Modifier.weight(1f),
             ) {
-                Text(stringResource(R.string.cwm_pick_image), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(titleRes), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (logoBitmap != null) {
                 OutlinedButton(
                     onClick = {
-                        runCatching { File(CustomWatermarkConfig.LOGO_PATH).delete() }
-                        state.set("req_cwm_img_ver", System.currentTimeMillis().toString())
+                        runCatching { File(filePath).delete() }
+                        state.set(verKey, System.currentTimeMillis().toString())
                         reloadNonce++
                     },
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
@@ -175,15 +187,21 @@ fun CustomWatermarkImagePickerCard(state: PrefState) {
 @Composable
 fun CustomWatermarkLivePreviewCard(state: PrefState) {
     val slotMode by state.stringFlow("req_cwm_slot_mode", "both").collectAsStateWithLifecycle()
-    val position by state.stringFlow("req_cwm_position", "leftBottom").collectAsStateWithLifecycle()
-    val layoutMode by state.stringFlow("req_cwm_layout", "row_img_left").collectAsStateWithLifecycle()
+    val position by state.stringFlow("req_cwm_position", "bottomHorCenter").collectAsStateWithLifecycle()
+    val layoutMode by state.stringFlow("req_cwm_layout", "row_both_sides").collectAsStateWithLifecycle()
     val useImage by state.booleanFlow("req_cwm_use_image", true).collectAsStateWithLifecycle()
+    val useImageRight by state.booleanFlow("req_cwm_use_image_right", true).collectAsStateWithLifecycle()
     val imgVer by state.stringFlow("req_cwm_img_ver", "1").collectAsStateWithLifecycle()
+    val img2Ver by state.stringFlow("req_cwm_img2_ver", "1").collectAsStateWithLifecycle()
     val imgW by state.intFlow("req_cwm_img_w", 44).collectAsStateWithLifecycle()
     val imgH by state.intFlow("req_cwm_img_h", 44).collectAsStateWithLifecycle()
+    val img2W by state.intFlow("req_cwm_img2_w", 44).collectAsStateWithLifecycle()
+    val img2H by state.intFlow("req_cwm_img2_h", 44).collectAsStateWithLifecycle()
     val borderX by state.intFlow("req_cwm_border_x", 18).collectAsStateWithLifecycle()
     val borderY by state.intFlow("req_cwm_border_y", 18).collectAsStateWithLifecycle()
     val title by state.stringFlow("req_cwm_title", "").collectAsStateWithLifecycle()
+    val customDevNameOn by state.booleanFlow("opcam_custom_wm_name_on", false).collectAsStateWithLifecycle()
+    val customDevName by state.stringFlow("opcam_custom_wm_name", "").collectAsStateWithLifecycle()
     val subtitle by state.stringFlow("req_cwm_subtitle", "").collectAsStateWithLifecycle()
     val showExif by state.booleanFlow("req_cwm_show_exif", true).collectAsStateWithLifecycle()
     val showDate by state.booleanFlow("req_cwm_show_date", false).collectAsStateWithLifecycle()
@@ -192,9 +210,16 @@ fun CustomWatermarkLivePreviewCard(state: PrefState) {
     val frameBgHex by state.stringFlow("req_cwm_frame_bg", "#FFFFFF").collectAsStateWithLifecycle()
     val frameFgHex by state.stringFlow("req_cwm_frame_fg", "#000000").collectAsStateWithLifecycle()
 
-    val logoBitmap = remember(imgVer) {
+    val logoLeft = remember(imgVer) {
         val f = File(CustomWatermarkConfig.LOGO_PATH)
         if (f.isFile && f.length() > 0L) BitmapFactory.decodeFile(f.absolutePath) else null
+    }
+    val logoRight = remember(img2Ver) {
+        val f = File(CustomWatermarkConfig.LOGO_RIGHT_PATH)
+        if (f.isFile && f.length() > 0L) BitmapFactory.decodeFile(f.absolutePath) else null
+    }
+    val resolvedTitle = title.ifBlank {
+        if (customDevNameOn && customDevName.isNotBlank()) customDevName else "OnePlus 13R"
     }
     val overlayFg = parseComposeColor(textColorHex, Color.White)
     val frameBg = parseComposeColor(frameBgHex, Color.White)
@@ -217,19 +242,21 @@ fun CustomWatermarkLivePreviewCard(state: PrefState) {
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.Bottom,
         ) {
-            // Portrait 3:4 preview
             Column(modifier = Modifier.weight(0.42f), horizontalAlignment = Alignment.CenterHorizontally) {
                 WatermarkPreviewFrame(
                     aspectRatio = 0.75f,
                     isFrameMode = isFramePreview,
                     position = position,
                     layoutMode = layoutMode,
-                    logoBitmap = if (useImage) logoBitmap else null,
+                    logoLeft = if (useImage) logoLeft else null,
+                    logoRight = if (useImageRight) logoRight else null,
                     imgW = imgW,
                     imgH = imgH,
+                    img2W = img2W,
+                    img2H = img2H,
                     borderX = borderX,
                     borderY = borderY,
-                    title = title.ifBlank { "OnePlus 13R" },
+                    title = resolvedTitle,
                     subtitle = subtitle,
                     showExif = showExif,
                     showDate = showDate,
@@ -240,19 +267,21 @@ fun CustomWatermarkLivePreviewCard(state: PrefState) {
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.cwm_preview_portrait), style = MaterialTheme.typography.labelSmall)
             }
-            // Landscape 4:3 preview
             Column(modifier = Modifier.weight(0.58f), horizontalAlignment = Alignment.CenterHorizontally) {
                 WatermarkPreviewFrame(
                     aspectRatio = 1.33f,
                     isFrameMode = isFramePreview,
                     position = position,
                     layoutMode = layoutMode,
-                    logoBitmap = if (useImage) logoBitmap else null,
+                    logoLeft = if (useImage) logoLeft else null,
+                    logoRight = if (useImageRight) logoRight else null,
                     imgW = imgW,
                     imgH = imgH,
+                    img2W = img2W,
+                    img2H = img2H,
                     borderX = borderX,
                     borderY = borderY,
-                    title = title.ifBlank { "OnePlus 13R" },
+                    title = resolvedTitle,
                     subtitle = subtitle,
                     showExif = showExif,
                     showDate = showDate,
@@ -273,9 +302,12 @@ private fun WatermarkPreviewFrame(
     isFrameMode: Boolean,
     position: String,
     layoutMode: String,
-    logoBitmap: Bitmap?,
+    logoLeft: Bitmap?,
+    logoRight: Bitmap?,
     imgW: Int,
     imgH: Int,
+    img2W: Int,
+    img2H: Int,
     borderX: Int,
     borderY: Int,
     title: String,
@@ -290,18 +322,30 @@ private fun WatermarkPreviewFrame(
     val scale = 0.34f
     val padX = (borderX * scale).dp
     val padY = (borderY * scale).dp
-    val scaledW = (imgW * scale).coerceIn(10f, 52f).dp
-    val scaledH = (imgH * scale).coerceIn(10f, 44f).dp
+    val scaledW = (imgW * scale).coerceIn(10f, 48f).dp
+    val scaledH = (imgH * scale).coerceIn(10f, 40f).dp
+    val scaledW2 = (img2W * scale).coerceIn(10f, 48f).dp
+    val scaledH2 = (img2H * scale).coerceIn(10f, 40f).dp
     val titleSp = (textSize * 0.55f).coerceIn(5.5f, 12f).sp
     val subSp = (textSize * 0.43f).coerceIn(4.5f, 9.5f).sp
 
     val wmContent: @Composable () -> Unit = {
-        val imgPart: @Composable () -> Unit = {
-            if (logoBitmap != null) {
+        val leftImgPart: @Composable () -> Unit = {
+            if (logoLeft != null) {
                 Image(
-                    bitmap = logoBitmap.asImageBitmap(),
+                    bitmap = logoLeft.asImageBitmap(),
                     contentDescription = null,
                     modifier = Modifier.size(width = scaledW, height = scaledH),
+                    contentScale = ContentScale.Fit,
+                )
+            }
+        }
+        val rightImgPart: @Composable () -> Unit = {
+            if (logoRight != null) {
+                Image(
+                    bitmap = logoRight.asImageBitmap(),
+                    contentDescription = null,
+                    modifier = Modifier.size(width = scaledW2, height = scaledH2),
                     contentScale = ContentScale.Fit,
                 )
             }
@@ -310,7 +354,7 @@ private fun WatermarkPreviewFrame(
             if (layoutMode != "img_only") {
                 Column(
                     horizontalAlignment = when {
-                        layoutMode == "col_img_top" || position.contains("Center", true) || position == "center" -> Alignment.CenterHorizontally
+                        layoutMode == "col_img_top" || layoutMode == "row_both_sides" || position.contains("Center", true) || position == "center" -> Alignment.CenterHorizontally
                         position.startsWith("right", true) -> Alignment.End
                         else -> Alignment.Start
                     }
@@ -329,20 +373,27 @@ private fun WatermarkPreviewFrame(
             }
         }
         when (layoutMode) {
-            "img_only" -> imgPart()
+            "img_only" -> leftImgPart()
             "col_img_top" -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                imgPart()
+                leftImgPart()
                 Spacer(Modifier.height(2.dp))
                 textPart()
             }
+            "row_both_sides" -> Row(verticalAlignment = Alignment.CenterVertically) {
+                leftImgPart()
+                if (logoLeft != null) Spacer(Modifier.width(4.dp))
+                textPart()
+                if (logoRight != null) Spacer(Modifier.width(4.dp))
+                rightImgPart()
+            }
             "row_img_right" -> Row(verticalAlignment = Alignment.CenterVertically) {
                 textPart()
-                if (logoBitmap != null) Spacer(Modifier.width(4.dp))
-                imgPart()
+                if (logoRight != null || logoLeft != null) Spacer(Modifier.width(4.dp))
+                if (logoRight != null) rightImgPart() else leftImgPart()
             }
             else -> Row(verticalAlignment = Alignment.CenterVertically) {
-                imgPart()
-                if (logoBitmap != null && layoutMode != "img_only") Spacer(Modifier.width(4.dp))
+                leftImgPart()
+                if (logoLeft != null) Spacer(Modifier.width(4.dp))
                 textPart()
             }
         }
@@ -385,7 +436,7 @@ private fun WatermarkPreviewFrame(
                     .fillMaxWidth()
                     .background(frameBgColor)
                     .padding(horizontal = 8.dp, vertical = 6.dp),
-                contentAlignment = Alignment.CenterStart,
+                contentAlignment = Alignment.Center,
             ) {
                 wmContent()
             }

@@ -21,16 +21,24 @@ data class CustomWatermarkSettings(
     val slotMode: String = "both",
     /** Position for overlay mode: leftBottom, bottomHorCenter, rightBottom, leftTop, topHorCenter, rightTop, center */
     val position: String = "leftBottom",
-    /** Layout: "row_img_left", "row_img_right", "col_img_top", "img_only" */
-    val layoutMode: String = "row_img_left",
-    /** Whether to render custom logo/image */
+    /** Layout: "row_both_sides", "row_img_left", "row_img_right", "col_img_top", "img_only" */
+    val layoutMode: String = "row_both_sides",
+    /** Whether to render custom logo/image 1 (Left / Primary) */
     val useCustomImage: Boolean = true,
-    /** Cache-buster version string updated whenever the user picks a new image */
+    /** Whether to render custom logo/image 2 (Right) */
+    val useCustomImageRight: Boolean = true,
+    /** Cache-buster version string updated whenever the user picks image 1 */
     val imageVersion: String = "1",
-    /** Custom image width in baseImageSize=360 units (12..180) */
+    /** Cache-buster version string updated whenever the user picks image 2 */
+    val imageRightVersion: String = "1",
+    /** Custom image 1 width in baseImageSize=360 units (12..180) */
     val imageWidth: Int = 44,
-    /** Custom image height in baseImageSize=360 units (12..140) */
+    /** Custom image 1 height in baseImageSize=360 units (12..140) */
     val imageHeight: Int = 44,
+    /** Custom image 2 (Right) width in baseImageSize=360 units (12..180) */
+    val imageRightWidth: Int = 44,
+    /** Custom image 2 (Right) height in baseImageSize=360 units (12..140) */
+    val imageRightHeight: Int = 44,
     /** Horizontal margin from edge in baseImageSize=360 units (0..60) */
     val borderX: Int = 18,
     /** Vertical margin from edge in baseImageSize=360 units (0..60) */
@@ -62,23 +70,36 @@ object CustomWatermarkConfig {
     const val LOGO_DIR = "/sdcard/Pictures/RequiemWatermark"
     @SuppressLint("SdCardPath")
     const val LOGO_PATH = "/sdcard/Pictures/RequiemWatermark/custom_logo.png"
+    @SuppressLint("SdCardPath")
+    const val LOGO_RIGHT_PATH = "/sdcard/Pictures/RequiemWatermark/custom_logo_right.png"
     const val LOGO_RES_PREFIX = "requiem_custom_wm_logo"
+    const val LOGO_RIGHT_RES_PREFIX = "requiem_custom_wm_right"
 
     const val OVERLAY_STYLE_ASSET = "watermark_master_styles/text_style_1.json"
+    const val HASSEL_OVERLAY_STYLE_ASSET = "watermark_master_styles/hassel_text_style_1.json"
     const val FRAME_STYLE_ASSET = "watermark_master_styles/personalize_brand_1.json"
+    const val HASSEL_FRAME_STYLE_ASSET = "watermark_master_styles/hassel_style_1.json"
 
     fun load(prefs: YukiHookPrefsBridge): CustomWatermarkSettings = CustomWatermarkSettings(
         enabled = prefs.getBoolean("req_cwm_enabled", false),
         slotMode = prefs.getString("req_cwm_slot_mode", "both").ifBlank { "both" },
         position = prefs.getString("req_cwm_position", "leftBottom").ifBlank { "leftBottom" },
-        layoutMode = prefs.getString("req_cwm_layout", "row_img_left").ifBlank { "row_img_left" },
+        layoutMode = prefs.getString("req_cwm_layout", "row_both_sides").ifBlank { "row_both_sides" },
         useCustomImage = prefs.getBoolean("req_cwm_use_image", true),
+        useCustomImageRight = prefs.getBoolean("req_cwm_use_image_right", true),
         imageVersion = prefs.getString("req_cwm_img_ver", "1").ifBlank { "1" },
+        imageRightVersion = prefs.getString("req_cwm_img2_ver", "1").ifBlank { "1" },
         imageWidth = prefs.getInt("req_cwm_img_w", 44).coerceIn(12, 180),
         imageHeight = prefs.getInt("req_cwm_img_h", 44).coerceIn(12, 140),
+        imageRightWidth = prefs.getInt("req_cwm_img2_w", 44).coerceIn(12, 180),
+        imageRightHeight = prefs.getInt("req_cwm_img2_h", 44).coerceIn(12, 140),
         borderX = prefs.getInt("req_cwm_border_x", 18).coerceIn(0, 60),
         borderY = prefs.getInt("req_cwm_border_y", 18).coerceIn(0, 60),
-        titleText = prefs.getString("req_cwm_title", ""),
+        titleText = prefs.getString("req_cwm_title", "").ifBlank {
+            if (prefs.getBoolean("opcam_custom_wm_name_on", false)) {
+                prefs.getString("opcam_custom_wm_name", "")
+            } else ""
+        },
         subtitleText = prefs.getString("req_cwm_subtitle", ""),
         showExif = prefs.getBoolean("req_cwm_show_exif", true),
         showDate = prefs.getBoolean("req_cwm_show_date", false),
@@ -95,46 +116,61 @@ object CustomWatermarkConfig {
         f.isFile && f.length() > 0L
     }.getOrDefault(false)
 
+    fun hasCustomRightLogoFile(): Boolean = runCatching {
+        val f = File(LOGO_RIGHT_PATH)
+        f.isFile && f.length() > 0L
+    }.getOrDefault(false)
+
     fun shouldInterceptAsset(assetName: String, s: CustomWatermarkSettings): Boolean {
         if (!s.enabled) return false
+        val isOverlay = assetName == OVERLAY_STYLE_ASSET || assetName == HASSEL_OVERLAY_STYLE_ASSET
+        val isFrame = assetName == FRAME_STYLE_ASSET || assetName == HASSEL_FRAME_STYLE_ASSET
         return when (s.slotMode) {
-            "overlay" -> assetName == OVERLAY_STYLE_ASSET
-            "frame" -> assetName == FRAME_STYLE_ASSET
-            else -> assetName == OVERLAY_STYLE_ASSET || assetName == FRAME_STYLE_ASSET
+            "overlay" -> isOverlay
+            "frame" -> isFrame
+            else -> isOverlay || isFrame
         }
     }
 
     fun buildJsonForAsset(assetName: String, s: CustomWatermarkSettings): String {
-        return if (assetName == FRAME_STYLE_ASSET) {
-            buildFrameStyleJson(s)
+        val styleId = assetName.substringAfterLast('/').removeSuffix(".json")
+        return if (assetName == FRAME_STYLE_ASSET || assetName == HASSEL_FRAME_STYLE_ASSET) {
+            buildFrameStyleJson(s, styleId)
         } else {
-            buildOverlayStyleJson(s)
+            buildOverlayStyleJson(s, styleId)
         }
     }
 
     /**
-     * Generates a native overlay watermark JSON (`text_style_1`) placed directly over the photo
-     * using ColorOS's baseImageSize=360 proportional coordinate system (portrait & landscape safe).
+     * Generates a native overlay watermark JSON (`text_style_1` / `hassel_text_style_1`) placed directly
+     * over the photo using ColorOS's baseImageSize=360 proportional coordinate system (portrait & landscape safe).
      */
-    fun buildOverlayStyleJson(s: CustomWatermarkSettings): String {
+    fun buildOverlayStyleJson(s: CustomWatermarkSettings, styleId: String = "text_style_1"): String {
         val logoName = "${LOGO_RES_PREFIX}_${s.imageVersion}"
+        val logoRightName = "${LOGO_RIGHT_RES_PREFIX}_${s.imageRightVersion}"
         val hasImage = s.useCustomImage && hasCustomLogoFile()
+        val hasRightImage = s.useCustomImageRight && hasCustomRightLogoFile()
         val imgOnly = s.layoutMode == "img_only"
         val isVertical = s.layoutMode == "col_img_top"
         val imgRight = s.layoutMode == "row_img_right"
+        val bothSides = s.layoutMode == "row_both_sides"
 
         val textLines = buildTextElements(
             s = s,
             colorHex = s.textColor,
             withShadow = s.textShadow,
             alignCenter = isVertical || s.position.contains("Center", ignoreCase = true) || s.position == "center",
-            alignRight = s.position.startsWith("right", ignoreCase = true) && !isVertical,
+            alignRight = s.position.startsWith("right", ignoreCase = true) && !isVertical && !bothSides,
         )
 
+        val maxImgH = maxOf(
+            if (hasImage && (bothSides || !imgRight)) s.imageHeight else 0,
+            if (hasRightImage && (bothSides || imgRight)) s.imageRightHeight else 0,
+        )
         val estimatedTextH = if (imgOnly || textLines.length() == 0) 0 else (s.textSize * 2.5 + 8).toInt()
         val containerH = when {
             isVertical -> (if (hasImage) s.imageHeight + 6 else 0) + estimatedTextH
-            else -> maxOf(if (hasImage) s.imageHeight else 0, estimatedTextH, 24)
+            else -> maxOf(maxImgH, estimatedTextH, 24)
         }.coerceAtLeast(24)
 
         val elements = JSONArray()
@@ -178,6 +214,28 @@ object CustomWatermarkConfig {
             }
         } else null
 
+        val rightImgElem = if (hasRightImage && (bothSides || imgRight) && !isVertical && !imgOnly) {
+            JSONObject().apply {
+                put("id", 10)
+                put("visible", true)
+                put("editable", true)
+                put("content", JSONObject().apply {
+                    put("type", "image")
+                    put("bitmapSourceType", 0)
+                    put("bitmap", logoRightName)
+                    put("bitmapResName", logoRightName)
+                    put("width", s.imageRightWidth)
+                    put("height", s.imageRightHeight)
+                    put("scaleType", 3)
+                })
+                put("position", JSONObject().apply {
+                    put("layoutGravity", "verticalCenter")
+                    put("layoutGravityEnable", true)
+                    put("leftMargin", 8)
+                })
+            }
+        } else null
+
         val textGroupElem = if (!imgOnly && textLines.length() > 0) {
             JSONObject().apply {
                 put("id", 2)
@@ -195,12 +253,20 @@ object CustomWatermarkConfig {
             }
         } else null
 
-        if (imgRight) {
-            textGroupElem?.let { elements.put(it) }
-            imgElem?.let { elements.put(it) }
-        } else {
-            imgElem?.let { elements.put(it) }
-            textGroupElem?.let { elements.put(it) }
+        when {
+            bothSides -> {
+                imgElem?.let { elements.put(it) }
+                textGroupElem?.let { elements.put(it) }
+                rightImgElem?.let { elements.put(it) }
+            }
+            imgRight -> {
+                textGroupElem?.let { elements.put(it) }
+                (rightImgElem ?: imgElem)?.let { elements.put(it) }
+            }
+            else -> {
+                imgElem?.let { elements.put(it) }
+                textGroupElem?.let { elements.put(it) }
+            }
         }
 
         if (!isVertical && isCenterPos) {
@@ -237,7 +303,7 @@ object CustomWatermarkConfig {
         }
 
         return JSONObject().apply {
-            put("styleId", "text_style_1")
+            put("styleId", styleId)
             put("baseImageSize", 360)
             put("size", JSONObject().apply {
                 put("leftMargin", 0)
@@ -257,18 +323,21 @@ object CustomWatermarkConfig {
      * Generates a native frame watermark JSON (`personalize_brand_1`) with a customizable bottom bar
      * (and subtle side/top border), custom logo, title, subtitle, EXIF & date.
      */
-    fun buildFrameStyleJson(s: CustomWatermarkSettings): String {
+    fun buildFrameStyleJson(s: CustomWatermarkSettings, styleId: String = "personalize_brand_1"): String {
         val logoName = "${LOGO_RES_PREFIX}_${s.imageVersion}"
+        val logoRightName = "${LOGO_RIGHT_RES_PREFIX}_${s.imageRightVersion}"
         val hasImage = s.useCustomImage && hasCustomLogoFile()
+        val hasRightImage = s.useCustomImageRight && hasCustomRightLogoFile()
         val imgOnly = s.layoutMode == "img_only"
         val imgRight = s.layoutMode == "row_img_right"
         val isVertical = s.layoutMode == "col_img_top"
+        val bothSides = s.layoutMode == "row_both_sides"
 
         val textLines = buildTextElements(
             s = s,
             colorHex = s.frameTextColor,
             withShadow = false,
-            alignCenter = isVertical,
+            alignCenter = isVertical || bothSides,
             alignRight = false,
         )
 
@@ -300,6 +369,33 @@ object CustomWatermarkConfig {
             }
         } else null
 
+        val rightImgElem = if (hasRightImage && (bothSides || imgRight) && !isVertical && !imgOnly) {
+            val maxH = (s.frameHeight - 14).coerceAtLeast(18)
+            val clampedH = s.imageRightHeight.coerceAtMost(maxH)
+            val ratio = if (s.imageRightHeight > 0) clampedH.toFloat() / s.imageRightHeight.toFloat() else 1f
+            val clampedW = (s.imageRightWidth * ratio).toInt().coerceIn(16, 160)
+            JSONObject().apply {
+                put("id", 10)
+                put("visible", true)
+                put("editable", true)
+                put("content", JSONObject().apply {
+                    put("type", "image")
+                    put("bitmapSourceType", 0)
+                    put("bitmap", logoRightName)
+                    put("bitmapResName", logoRightName)
+                    put("width", clampedW)
+                    put("height", clampedH)
+                    put("scaleType", 3)
+                })
+                put("position", JSONObject().apply {
+                    put("layoutGravity", "verticalCenter")
+                    put("layoutGravityEnable", true)
+                    put("leftMargin", 10)
+                    put("rightMargin", 18)
+                })
+            }
+        } else null
+
         val textGroupElem = if (!imgOnly && textLines.length() > 0) {
             JSONObject().apply {
                 put("id", 2)
@@ -313,27 +409,43 @@ object CustomWatermarkConfig {
                     put("layoutGravity", if (isVertical) "bottomHorCenter" else "verticalCenter")
                     put("layoutGravityEnable", true)
                     put("leftMargin", if (!hasImage || imgRight) 18 else 4)
-                    put("rightMargin", 18)
+                    put("rightMargin", if (bothSides && hasRightImage) 4 else 18)
                 })
                 put("elements", textLines)
             }
         } else null
 
-        if (imgRight) {
-            textGroupElem?.let { elements.put(it) }
-            elements.put(
-                JSONObject().apply {
-                    put("id", 20)
-                    put("visible", true)
-                    put("editable", false)
-                    put("content", JSONObject().put("type", "space"))
-                    put("layoutWeight", 1)
-                }
-            )
-            imgElem?.let { elements.put(it) }
-        } else {
-            imgElem?.let { elements.put(it) }
-            textGroupElem?.let { elements.put(it) }
+        when {
+            bothSides -> {
+                imgElem?.let { elements.put(it) }
+                elements.put(JSONObject().apply {
+                    put("id", 20); put("visible", true); put("editable", false)
+                    put("content", JSONObject().put("type", "space")); put("layoutWeight", 1)
+                })
+                textGroupElem?.let { elements.put(it) }
+                elements.put(JSONObject().apply {
+                    put("id", 21); put("visible", true); put("editable", false)
+                    put("content", JSONObject().put("type", "space")); put("layoutWeight", 1)
+                })
+                rightImgElem?.let { elements.put(it) }
+            }
+            imgRight -> {
+                textGroupElem?.let { elements.put(it) }
+                elements.put(
+                    JSONObject().apply {
+                        put("id", 20)
+                        put("visible", true)
+                        put("editable", false)
+                        put("content", JSONObject().put("type", "space"))
+                        put("layoutWeight", 1)
+                    }
+                )
+                (rightImgElem ?: imgElem)?.let { elements.put(it) }
+            }
+            else -> {
+                imgElem?.let { elements.put(it) }
+                textGroupElem?.let { elements.put(it) }
+            }
         }
 
         val frameBitmap = JSONObject().apply {
@@ -350,7 +462,7 @@ object CustomWatermarkConfig {
         }
 
         return JSONObject().apply {
-            put("styleId", "personalize_brand_1")
+            put("styleId", styleId)
             put("baseImageSize", 360)
             put("size", JSONObject().apply {
                 put("leftMargin", 0)
