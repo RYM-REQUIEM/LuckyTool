@@ -122,7 +122,7 @@ object LockScreenClock : YukiBaseHooker() {
             VariousClass(
                 "com.oplusos.systemui.keyguard.clock.SingleClockView", //C13
                 "com.oplus.systemui.shared.clocks.SingleClockView" //C14
-            ).toClass().resolve().apply {
+            ).toClassOrNull()?.resolve()?.apply {
                 firstMethod { name = "onFinishInflate" }.hook {
                     after {
                         if (!isCenter && !userTypeface) return@after
@@ -162,7 +162,7 @@ object LockScreenClock : YukiBaseHooker() {
             VariousClass(
                 "com.oplusos.systemui.keyguard.clock.DualClockView", //C13
                 "com.oplus.systemui.shared.clocks.DualClockView" //C14
-            ).toClass().resolve().apply {
+            ).toClassOrNull()?.resolve()?.apply {
                 firstMethod { name = "onFinishInflate" }.hook {
                     after {
                         if (!userTypeface) return@after
@@ -217,7 +217,7 @@ object LockScreenClock : YukiBaseHooker() {
             VariousClass(
                 "com.oplusos.systemui.keyguard.clock.RedTextClock", //C13
                 "com.oplus.systemui.shared.clocks.RedTextClock" //C14
-            ).toClass().resolve().apply {
+            ).toClassOrNull()?.resolve()?.apply {
                 firstMethod { name = "onTimeChanged" }.hook {
                     after {
                         if (redMode == "0") return@after
@@ -238,7 +238,7 @@ object LockScreenClock : YukiBaseHooker() {
             VariousClass(
                 "com.oplusos.systemui.keyguard.clock.RedHorizontalSingleClockView", //C13
                 "com.oplus.systemui.shared.clocks.RedHorizontalSingleClockView" //C14
-            ).toClass().resolve().apply {
+            ).toClassOrNull()?.resolve()?.apply {
                 firstMethod { name = "onFinishInflate" }.hook {
                     after {
                         if (!isCenter && !userTypeface) return@after

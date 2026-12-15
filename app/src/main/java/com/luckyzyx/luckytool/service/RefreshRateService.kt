@@ -84,6 +84,11 @@ object RefreshRateService : BaseControllerService<IRefreshRateController>() {
                 val list = ArrayList<DisplayMode>()
                 val context = this@RefreshRateControllerService
                 return try {
+                    runCatching {
+                        org.lsposed.hiddenapibypass.HiddenApiBypass.addHiddenApiExemptions("")
+                    }.onFailure {
+                        LogUtils.e(TAG, "getSupportModes", "HiddenApiBypass -> $it", true)
+                    }
                     DisplayManagerUtils(null).apply {
                         val displayManager = getDisplayManagerService(context)
                         val display = displayManager.getDisplay(0)

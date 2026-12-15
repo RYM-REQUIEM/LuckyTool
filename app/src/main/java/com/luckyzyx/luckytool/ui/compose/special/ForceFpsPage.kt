@@ -121,10 +121,12 @@ object ForceFpsPage {
                 val live = fetchController() ?: RefreshRateService.getCachedController()
                 if (live != null) {
                     val snapshot = withContext(Dispatchers.IO) {
-                        @Suppress("UNCHECKED_CAST")
-                        val list =
-                            (live.supportModes ?: ArrayList<DisplayMode>()) as ArrayList<DisplayMode>
-                        list to live.refreshRateDisplay
+                        runCatching {
+                            @Suppress("UNCHECKED_CAST")
+                            val list =
+                                (live.supportModes ?: ArrayList<DisplayMode>()) as ArrayList<DisplayMode>
+                            list to live.refreshRateDisplay
+                        }.getOrElse { emptyList<DisplayMode>() to false }
                     }
                     modes = snapshot.first
                     displayRefreshRate = snapshot.second
@@ -167,8 +169,11 @@ object ForceFpsPage {
                                     "${mode.id}   ${mode.width} x ${mode.height}   ${mode.refreshRate}"
                                 val onSelect: () -> Unit = {
                                     // 先落系统再落 prefs：IPC 抛错时不留「已持久化但未生效」的脏状态
-                                    controller?.setRefreshRateMode(index)
-                                    state.set(keyFpsCur, index)
+                                    runCatching {
+                                        controller?.setRefreshRateMode(index)
+                                    }.onSuccess {
+                                        state.set(keyFpsCur, index)
+                                    }
                                 }
                                 PrefSelectRow(
                                     title = title,
@@ -210,8 +215,11 @@ object ForceFpsPage {
                             checked = displayRefreshRate,
                             enabled = controller != null,
                             onCheckedChange = { v ->
-                                controller?.refreshRateDisplay = v
-                                displayRefreshRate = v
+                                runCatching {
+                                    controller?.refreshRateDisplay = v
+                                }.onSuccess {
+                                    displayRefreshRate = v
+                                }
                             },
                         )
                     }
@@ -221,8 +229,11 @@ object ForceFpsPage {
                 PrefButton(
                     text = stringResource(R.string.restore_default_refresh_rate),
                     onClick = {
-                        controller?.resetRefreshRateMode()
-                        state.set(keyFpsCur, -1)
+                        runCatching {
+                            controller?.resetRefreshRateMode()
+                        }.onSuccess {
+                            state.set(keyFpsCur, -1)
+                        }
                     },
                     modifier = Modifier
                         .fillMaxWidth()

@@ -141,6 +141,29 @@ object LockScreenChargingComponent : YukiBaseHooker() {
             layoutParams = params
         }
 
+        private fun readIsWirelessCharge(oplusChargeInfo: Any): Boolean =
+            oplusChargeInfo.asResolver().run {
+                firstMethodOrNull { name = "isWirelessCharge" }?.invoke<Boolean>()
+                    ?: firstFieldOrNull { name = "isWirelessCharge" }?.get<Boolean>()
+            } ?: false
+
+        private fun readChargerTechnology(oplusChargeInfo: Any): Int =
+            oplusChargeInfo.asResolver().run {
+                firstMethodOrNull { name = "getChargerTechnology" }?.invoke<Int>()
+                    ?: firstFieldOrNull { name = "chargerTechnology" }?.get<Int>()
+            } ?: 0
+
+        private fun buildTechnologyText(oplusChargeInfo: Any): String {
+            val isWirelessCharge = readIsWirelessCharge(oplusChargeInfo)
+            val chargerTechnology = readChargerTechnology(oplusChargeInfo)
+            val chargeInfo = getChargeInfo()
+            val usbFastChgType = chargeInfo.getIntProperty("usb_fast_chg_type", 0)
+            val ppsMode = chargeInfo.getIntProperty("battery_ppschg_ing", 0)
+            return BatteryControllerUtils(hostClassLoader!!).getTechnologyName(
+                chargerTechnology, usbFastChgType, ppsMode, isWirelessCharge
+            )
+        }
+
         override fun onHook() {
             var userTypeface =
                 preferences(ModulePrefs).getBoolean("lock_screen_charging_use_user_typeface", false)
@@ -323,20 +346,8 @@ object LockScreenChargingComponent : YukiBaseHooker() {
                         if (showRealTech && !hasTechnologyStrForFrameCharge) {
                             val textLogoView =
                                 firstField { name = "textLogo" }.of(instance).get<TextView>()
-                            val isWirelessCharge = oplusChargeInfo.asResolver().firstMethod {
-                                name = "isWirelessCharge"
-                            }.invoke<Boolean>() ?: false
-                            val chargerTechnology = oplusChargeInfo.asResolver().firstMethod {
-                                name = "getChargerTechnology"
-                            }.invoke<Int>() ?: 0
-                            val chargeInfo = getChargeInfo()
-                            val usbFastChgType = chargeInfo.getIntProperty("usb_fast_chg_type", 0)
-                            val ppsMode = chargeInfo.getIntProperty("battery_ppschg_ing", 0)
                             textLogoView?.isVisible = true
-                            textLogoView?.text =
-                                BatteryControllerUtils(hostClassLoader!!).getTechnologyName(
-                                    chargerTechnology, usbFastChgType, ppsMode, isWirelessCharge
-                                )
+                            textLogoView?.text = buildTechnologyText(oplusChargeInfo)
                         }
 
                         if (showWattage && !hasShowWattageForFrameCharge) {
@@ -406,19 +417,7 @@ object LockScreenChargingComponent : YukiBaseHooker() {
                         before {
                             if (!showRealTech) return@before
                             val oplusChargeInfo = lastArg().get() ?: return@before
-                            val isWirelessCharge = oplusChargeInfo.asResolver().firstMethod {
-                                name = "isWirelessCharge"
-                            }.invoke<Boolean>() ?: false
-                            val chargerTechnology = oplusChargeInfo.asResolver().firstMethod {
-                                name = "getChargerTechnology"
-                            }.invoke<Int>() ?: 0
-
-                            val chargeInfo = getChargeInfo()
-                            val usbFastChgType = chargeInfo.getIntProperty("usb_fast_chg_type", 0)
-                            val ppsMode = chargeInfo.getIntProperty("battery_ppschg_ing", 0)
-                            result = BatteryControllerUtils(hostClassLoader!!).getTechnologyName(
-                                chargerTechnology, usbFastChgType, ppsMode, isWirelessCharge
-                            )
+                            result = buildTechnologyText(oplusChargeInfo)
                         }
                     }
                 }

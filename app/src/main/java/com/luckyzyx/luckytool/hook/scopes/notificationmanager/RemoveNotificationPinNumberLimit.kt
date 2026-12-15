@@ -33,6 +33,7 @@ class RemoveNotificationPinNumberLimit(val dexKitBridge: DexKitBridge) : YukiBas
 
     override fun onHook() {
         //上限只在监听器里被读取：context.getResources().getInteger(notification_top_max_num)
+        //ColorOS <=16 为 2 参实例方法 (Preference, Object)，ColorOS 17 起 R8 合并为 3 参静态合成方法 (Controller, Preference, Object)
         val listeners = dexKitBridge.findMethod {
             matcher {
                 paramCount(2)
@@ -42,6 +43,19 @@ class RemoveNotificationPinNumberLimit(val dexKitBridge: DexKitBridge) : YukiBas
                     paramCount(1)
                 }
             }
+        }.apply {
+            addAll(
+                dexKitBridge.findMethod {
+                    matcher {
+                        paramCount(3)
+                        returnType(classOf<Boolean>())
+                        addInvoke {
+                            name = "getInteger"
+                            paramCount(1)
+                        }
+                    }
+                }
+            )
         }.checkDataList("$LOG_NAME listener", onlyOne = false)
         if (listeners.isEmpty()) return
 
@@ -80,13 +94,23 @@ class RemoveNotificationPinNumberLimit(val dexKitBridge: DexKitBridge) : YukiBas
         listeners.forEach { listener ->
             runCatching {
                 listener.className.toClass().resolve().apply {
-                    firstMethod { name = listener.methodName }.intercept {
+                    firstMethod {
+                        name = listener.methodName
+                        parameterCount = listener.paramCount
+                    }.intercept {
                         val committed = runCatching {
-                            val enabled = arg(1) as? Boolean ?: return@runCatching false
-                            val changeListener = instanceOrNull ?: return@runCatching false
-                            //监听器只持有选择器和一个控制器，绑的不是置顶控制器就保持原实现
-                            val controller = changeListener.asResolver().firstField { type = Any::class }
-                                .of(changeListener).get<Any>() ?: return@runCatching false
+                            val (controller, enabled) = if (listener.paramCount == 3) {
+                                val ctrl = arg(0) ?: return@runCatching false
+                                val value = arg(2) as? Boolean ?: return@runCatching false
+                                ctrl to value
+                            } else {
+                                val value = arg(1) as? Boolean ?: return@runCatching false
+                                val changeListener = instanceOrNull ?: return@runCatching false
+                                //监听器只持有选择器和一个控制器，绑的不是置顶控制器就保持原实现
+                                val ctrl = changeListener.asResolver().firstField { type = Any::class }
+                                    .of(changeListener).get<Any>() ?: return@runCatching false
+                                ctrl to value
+                            }
                             if (controller.javaClass.name !in controllerNames) return@runCatching false
                             //提交方法声明在控制器的基类上
                             controller.asResolver().firstMethod {

@@ -74,8 +74,9 @@ object HideVolumeLiveCaption : YukiBaseHooker() {
                     name {
                         it == "initDialog" || it == "updateODICaptionsH" ||
                             it == "initODICaptionsH" || it == "showCaptionsView" ||
-                            it.contains("Caption", ignoreCase = true)
+                            (!it.startsWith("access$") && !it.contains('$') && it.contains("Caption", ignoreCase = true))
                     }
+                    optional()
                 }.forEach { m ->
                     m.hook {
                         before {
@@ -84,7 +85,7 @@ object HideVolumeLiveCaption : YukiBaseHooker() {
                             }
                         }
                         after {
-                            hideCaptionFields(instance)
+                            instanceOrNull?.let(::hideCaptionFields)
                         }
                     }
                 }
@@ -100,6 +101,7 @@ object HideVolumeLiveCaption : YukiBaseHooker() {
                 method {
                     name = "setVisibility"
                     parameters(Int::class)
+                    optional()
                 }.forEach { m ->
                     m.hook {
                         before {
@@ -107,7 +109,9 @@ object HideVolumeLiveCaption : YukiBaseHooker() {
                         }
                     }
                 }
-                constructor {}.forEach { c ->
+                constructor {
+                    optional()
+                }.forEach { c ->
                     c.hook {
                         after {
                             (instance as? View)?.visibility = View.GONE
@@ -123,6 +127,7 @@ object HideVolumeLiveCaption : YukiBaseHooker() {
                 method {
                     name { it.contains("isEnabled", ignoreCase = true) || it.contains("isVisible", ignoreCase = true) }
                     returnType = Boolean::class
+                    optional()
                 }.forEach { it.intercept { false } }
             }
     }

@@ -30,7 +30,7 @@ object HookGlobalSystemProperties : YukiBaseHooker() {
             //Source Android OplusPlatformLevelUtils GaussianLevel
             when (preferences(ModulePrefs).getString(
                 "customized_gaussian_blur_effect_level",
-                "0"
+                "-1"
             )) {
                 "0" -> put("ro.oplus.gaussianlevel", 0)
                 "1" -> put("ro.oplus.gaussianlevel", 1)
