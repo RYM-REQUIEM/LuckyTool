@@ -34,6 +34,7 @@
     <!--前台服务-->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <!--miuix-blur 的 minSdk 为 33、coui 与 coui-icons 的 minSdk 为 31，都高于本模块的 30，放行 manifest 合并；
         运行期由 Build.VERSION 决定是否启用对应外观线-->
@@ -259,6 +260,24 @@
                 <action android:name="${applicationId}.AutoStartControllerService" />
             </intent-filter>
         </service>
+
+        <service
+                android:name=".service.normal.ChargingPowerMonitorService"
+                android:foregroundServiceType="specialUse"
+                android:exported="false">
+            <property
+                    android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                    android:value="charging_power_limit" />
+        </service>
+
+        <receiver
+                android:name=".receiver.ChargingPowerReceiver"
+                android:enabled="true"
+                android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
         
         <receiver
                 android:name=".receiver.SecretCodeReceiver"

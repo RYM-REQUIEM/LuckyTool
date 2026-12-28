@@ -861,7 +861,26 @@
     <string name="remove_auto_enter_super_power_save_summary">Prevent automatically entering super power saving mode when the battery is below 2%</string>
     <string name="remove_battery_temperature_control">Remove battery temperature control</string>
     <string name="remove_battery_temperature_control_summary">Remove the limitation that various functions cannot be used,For example: camera, flashlight, hotspot, screen display engine, etc.</string>
-    
+
+    <string name="charging_power_limit_group">Max Charging Power</string>
+    <string name="charging_power_limit_group_summary">Root votable cap for wired charging</string>
+    <string name="charging_power_limit_group_summary_fmt">Detected device max: %1$d W (oplus-votable)</string>
+    <string name="charging_power_live_title">Live charging telemetry</string>
+    <string name="charging_power_status_loading">Reading charger nodes…</string>
+    <string name="charging_power_unsupported">Not supported on this kernel (oplus-votable missing)</string>
+    <string name="charging_power_rated_fmt">Rated %1$d W</string>
+    <string name="charging_power_limit_enable">Enable power limit</string>
+    <string name="charging_power_limit_enable_summary">Cap input/charging current without overriding lower thermal or BMS limits</string>
+    <string name="charging_power_active_fmt">Active cap: %1$d W (clamping current)</string>
+    <string name="charging_power_standby_fmt">Target: %1$d W (stock voter is lower right now)</string>
+    <string name="charging_power_thermal_released">Auto-released for thermal safety (≥43.0°C)</string>
+    <string name="charging_power_limit_slider">Maximum charging power</string>
+    <string name="charging_power_limit_slider_summary_fmt">Auto-detected range: 1–%1$d W (dynamic mA conversion)</string>
+    <string name="charging_power_limit_note">Detected device rating: %1$d W. Charging cannot exceed what your phone, cable, and adapter negotiate, and actual draw may temporarily exceed the selected limit during protocol switching or heavy load. Thermal safety auto-releases overrides at ≥43.0°C (resumes below 40.5°C). Persists across reboot and charger replug while enabled.</string>
+    <string name="charging_power_limit_channel_name">Charging power limit</string>
+    <string name="charging_power_limit_notify_title">Charging limit: %1$d W</string>
+    <string name="charging_power_limit_notify_text">Monitoring charger voltage &amp; battery temperature</string>
+
     <string name="BatteryOptimization">Battery Optimization</string>
     <string name="remove_battery_restrict_plugin">Remove battery restrict plugin</string>
     <string name="keep_google_services_network">Keep Google services on the network</string>

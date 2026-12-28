@@ -41,4 +41,9 @@ object GlobalKeyValue {
     const val memcConfigPackageList = "memc_config_package_list"
     /** MEMC 配置中启用范围的 Activity 列表键 */
     const val memcConfigActivityList = "memc_config_activity_list"
+
+    /** Custom max charging power limiter toggle (SettingsPrefs) */
+    const val keyChargingPowerEnabled = "charging_power_limit_enabled"
+    /** Custom max charging power limit in watts, 1..100 (SettingsPrefs) */
+    const val keyChargingPowerWatts = "charging_power_limit_watts"
 }
